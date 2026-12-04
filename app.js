@@ -36,7 +36,7 @@ app.use(
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     status: 'ok',
-    service: 'ilera-health',
+    service: 'clearslot',
     version: '1.0.0',
     environment: process.env.NODE_ENV || 'development',
     timestamp: new Date().toISOString(),
