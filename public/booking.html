@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="light" />
   <meta name="theme-color" content="#0b6d5a" />
-  <title>Book appointment — ClearSlot</title>
+  <title>Confirm booking — ClearSlot</title>
   <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
   <link rel="apple-touch-icon" href="/icons/logo-mark.svg" />
   <link rel="stylesheet" href="/css/app.css" />
@@ -18,26 +17,17 @@
       <a href="/" class="site-logo" aria-label="ClearSlot home">
         <span class="site-logo__mark" aria-hidden="true">
           <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="logo-grad-ph" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#1fa48e"/>
-                <stop offset="1" stop-color="#073f34"/>
-              </linearGradient>
-            </defs>
-            <rect width="40" height="40" rx="10" fill="url(#logo-grad-ph)"/>
+            <defs><linearGradient id="lg-h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa48e"/><stop offset="1" stop-color="#073f34"/></linearGradient></defs>
+            <rect width="40" height="40" rx="10" fill="url(#lg-h)"/>
             <circle cx="12" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
             <circle cx="20" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
             <circle cx="28" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
-            <path d="M7 26 L13 26 L17 18 L23 31 L27 22 L33 22"
-                  stroke="#fff" stroke-width="3"
-                  stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M7 26 L13 26 L17 18 L23 31 L27 22 L33 22" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
           </svg>
         </span>
         <span class="site-logo__word">ClearSlot</span>
       </a>
-      <button class="nav-toggle" id="nav-toggle"
-              aria-label="Open menu" aria-expanded="false"
-              aria-controls="primary-nav" type="button">
+      <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav" type="button">
         <span></span><span></span><span></span>
       </button>
       <nav class="site-nav" id="primary-nav" aria-label="Main">
@@ -56,69 +46,102 @@
   </div>
 
   <main id="main" class="section">
-    <div class="container container--md">
-      <div class="stub-card reveal">
-        <span class="badge badge--amber">Phase 12</span>
-        <h1>Book an appointment</h1>
-        <p>Date and time selection with a progress indicator and confirmation flow arrives in Phase 12.</p>
-        <a href="/" class="btn btn--secondary">Back to homepage</a>
+    <div class="container">
+
+      <!-- Progress Bar -->
+      <div class="booking-progress" aria-hidden="true">
+        <div class="booking-progress__step is-done">
+          <span class="booking-progress__num">✓</span>
+          <span class="booking-progress__label">Doctor</span>
+        </div>
+        <div class="booking-progress__line is-done"></div>
+        <div class="booking-progress__step is-active">
+          <span class="booking-progress__num">2</span>
+          <span class="booking-progress__label">Confirm</span>
+        </div>
+        <div class="booking-progress__line"></div>
+        <div class="booking-progress__step">
+          <span class="booking-progress__num">3</span>
+          <span class="booking-progress__label">Done</span>
+        </div>
       </div>
+
+      <!-- Loading State -->
+      <div id="booking-loading" class="booking-layout">
+        <div class="booking-form-card">
+          <div class="skeleton skeleton--line" style="width: 40%; height: 24px;"></div>
+          <div class="skeleton skeleton--line" style="width: 70%; margin-top: var(--sp-3);"></div>
+          <div class="skeleton skeleton--line" style="height: 100px; margin-top: var(--sp-6);"></div>
+          <div class="skeleton skeleton--line" style="height: 48px; margin-top: var(--sp-6);"></div>
+        </div>
+        <div class="booking-summary-card">
+          <div class="skeleton skeleton--line" style="width: 60%;"></div>
+          <div class="skeleton skeleton--line" style="margin-top: var(--sp-4);"></div>
+          <div class="skeleton skeleton--line"></div>
+          <div class="skeleton skeleton--line"></div>
+        </div>
+      </div>
+
+      <!-- Error State (if URL is invalid) -->
+      <div id="booking-error" class="hidden" style="text-align: center; padding: var(--sp-10);">
+        <h2 class="text-danger">Invalid booking link</h2>
+        <p class="text-muted mt-2">We couldn't find the doctor or slot details you were trying to book.</p>
+        <a href="/clinics.html" class="btn btn--primary mt-6">Browse clinics</a>
+      </div>
+
+      <!-- Form Content -->
+      <div id="booking-content" class="booking-layout hidden">
+        <div class="booking-form-card">
+          <h2>Confirm your appointment</h2>
+          <p>Almost there! Review the details and add any optional notes for the clinic.</p>
+
+          <div class="auth-error" id="booking-error-msg" role="alert"></div>
+
+          <form id="booking-form">
+            <div class="form-group">
+              <label for="notes" class="form-label">Notes for the doctor (optional)</label>
+              <textarea id="notes" name="notes" class="form-control" rows="3" maxlength="500" placeholder="e.g., First visit, bringing my daughter..."></textarea>
+              <p class="form-hint">Do not include sensitive medical information. Max 500 characters.</p>
+            </div>
+
+            <div class="booking-actions">
+              <a href="/clinics.html" class="btn btn--ghost" id="cancel-btn">Cancel</a>
+              <button type="submit" class="btn btn--primary" id="submit-btn">
+                Confirm booking
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <aside class="booking-summary-card">
+          <h3>Appointment Summary</h3>
+          <div class="booking-summary__row">
+            <span>Doctor</span>
+            <span id="sum-doctor">...</span>
+          </div>
+          <div class="booking-summary__row">
+            <span>Clinic</span>
+            <span id="sum-clinic">...</span>
+          </div>
+          <div class="booking-summary__row">
+            <span>Date</span>
+            <span id="sum-date">...</span>
+          </div>
+          <div class="booking-summary__row">
+            <span>Time</span>
+            <span id="sum-time">...</span>
+          </div>
+          <div class="booking-summary__row">
+            <span>Duration</span>
+            <span id="sum-duration">...</span>
+          </div>
+        </aside>
+      </div>
+
     </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="site-footer__grid">
-        <div>
-          <a href="/" class="site-logo site-logo--inverse" aria-label="ClearSlot home">
-            <span class="site-logo__mark" aria-hidden="true">
-              <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="logo-grad-phf" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#1fa48e"/>
-                    <stop offset="1" stop-color="#073f34"/>
-                  </linearGradient>
-                </defs>
-                <rect width="40" height="40" rx="10" fill="url(#logo-grad-phf)"/>
-                <circle cx="12" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
-                <circle cx="20" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
-                <circle cx="28" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
-                <path d="M7 26 L13 26 L17 18 L23 31 L27 22 L33 22"
-                      stroke="#fff" stroke-width="3"
-                      stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-              </svg>
-            </span>
-            <span class="site-logo__word">ClearSlot</span>
-          </a>
-          <p class="site-footer__tagline">Clear clinic booking. Built for Nigeria.</p>
-        </div>
-        <div>
-          <h3 class="site-footer__heading">Product</h3>
-          <ul class="site-footer__links">
-            <li><a href="/clinics.html">Find a clinic</a></li>
-            <li><a href="/register.html">Create account</a></li>
-            <li><a href="/login.html">Sign in</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3 class="site-footer__heading">Clinic admins</h3>
-          <ul class="site-footer__links">
-            <li><a href="/admin/dashboard.html">Admin dashboard</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3 class="site-footer__heading">About</h3>
-          <p class="site-footer__disclaimer">
-            Fictional demo project. All clinics, doctors, and patients are invented.
-          </p>
-        </div>
-      </div>
-      <div class="site-footer__bottom">
-        <span>© <span id="current-year">2026</span> ClearSlot Health · Demo only</span>
-      </div>
-    </div>
-  </footer>
-
   <script type="module" src="/js/app.js"></script>
+  <script type="module" src="/js/booking.js"></script>
 </body>
 </html>
