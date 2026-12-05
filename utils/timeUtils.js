@@ -9,19 +9,18 @@
 //
 //   2. `new Date(`${dateStr}T${hhmm}:00+01:00`)` → the actual UTC moment
 //      of that time on that day in WAT. Use it to build slot timestamps.
-//
-// Conflating the two is exactly how the previous version of this file
-// shifted every calendar date back by one day.
 
 const WAT_OFFSET_MS = 60 * 60 * 1000; // UTC+1 in milliseconds
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+const WEEKDAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS_LONG = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const HHMM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-// Parse "YYYY-MM-DD" as a pure calendar label at UTC midnight.
-// Rejects impossible dates like "2026-02-31" which Date.UTC would roll
-// over to March 3.
 function parseDateLabel(str) {
   if (typeof str !== 'string' || !DATE_RE.test(str)) {
     throw new Error('Date must be YYYY-MM-DD.');
@@ -38,7 +37,6 @@ function parseDateLabel(str) {
   return date;
 }
 
-// Today's date in WAT as "YYYY-MM-DD".
 function todayWATDateString(nowUtc = new Date()) {
   const wat = new Date(nowUtc.getTime() + WAT_OFFSET_MS);
   const y = wat.getUTCFullYear();
@@ -47,13 +45,11 @@ function todayWATDateString(nowUtc = new Date()) {
   return `${y}-${m}-${d}`;
 }
 
-// Weekday name for a "YYYY-MM-DD" string. Dec 7, 2026 → "monday".
 function weekdayForDateString(dateStr) {
   const d = parseDateLabel(dateStr);
   return WEEKDAYS[d.getUTCDay()];
 }
 
-// Add N days to a "YYYY-MM-DD" string, return new "YYYY-MM-DD" string.
 function addDaysToWATDateString(dateStr, days) {
   const d = parseDateLabel(dateStr);
   const next = new Date(d.getTime() + days * 24 * 60 * 60 * 1000);
@@ -63,7 +59,6 @@ function addDaysToWATDateString(dateStr, days) {
   return `${y}-${m}-${day}`;
 }
 
-// Format a UTC Date as WAT "HH:MM".
 function formatWATTime(date) {
   const wat = new Date(date.getTime() + WAT_OFFSET_MS);
   const h = String(wat.getUTCHours()).padStart(2, '0');
@@ -71,8 +66,6 @@ function formatWATTime(date) {
   return `${h}:${m}`;
 }
 
-// Generate all slot start/end UTC dates for one schedule block on a given
-// WAT date string. Does NOT filter past slots — the caller does that.
 function generateSlotsForBlock(dateStr, startTime, endTime, durationMinutes) {
   if (!HHMM_RE.test(startTime) || !HHMM_RE.test(endTime)) {
     throw new Error('startTime and endTime must be HH:MM (24h).');
@@ -80,13 +73,11 @@ function generateSlotsForBlock(dateStr, startTime, endTime, durationMinutes) {
   if (!Number.isInteger(durationMinutes) || durationMinutes < 5) {
     throw new Error('durationMinutes must be an integer >= 5.');
   }
-
   const blockStart = new Date(`${dateStr}T${startTime}:00+01:00`);
   const blockEnd = new Date(`${dateStr}T${endTime}:00+01:00`);
   if (blockEnd <= blockStart) {
     throw new Error('endTime must be after startTime.');
   }
-
   const durMs = durationMinutes * 60 * 1000;
   const blockEndMs = blockEnd.getTime();
   const slots = [];
@@ -100,6 +91,52 @@ function generateSlotsForBlock(dateStr, startTime, endTime, durationMinutes) {
   return slots;
 }
 
+// ---- Phase 7 additions ----
+
+// "Sunday, 14 December 2026" — a WAT-friendly human date for UI display.
+function formatWATFriendlyDate(dateUtc) {
+  const wat = new Date(dateUtc.getTime() + WAT_OFFSET_MS);
+  const dow = WEEKDAYS_LONG[wat.getUTCDay()];
+  const day = wat.getUTCDate();
+  const month = MONTHS_LONG[wat.getUTCMonth()];
+  const year = wat.getUTCFullYear();
+  return `${dow}, ${day} ${month} ${year}`;
+}
+
+// Greeting based on the current WAT hour.
+function getWatGreeting(nowUtc = new Date()) {
+  const wat = new Date(nowUtc.getTime() + WAT_OFFSET_MS);
+  const h = wat.getUTCHours();
+  if (h >= 5 && h < 12) return 'Good morning';
+  if (h >= 12 && h < 17) return 'Good afternoon';
+  if (h >= 17 && h < 21) return 'Good evening';
+  return 'Hello';
+}
+
+// Countdown metadata for a single appointment.
+// All fields are safe for the frontend to display without further math.
+function computeCountdown(startAtUtc, nowUtc = new Date()) {
+  const startMs = startAtUtc.getTime();
+  const nowMs = nowUtc.getTime();
+  const diffMs = startMs - nowMs;
+  const isPast = diffMs < 0;
+
+  const apptDate = todayWATDateString(startAtUtc);
+  const todayDate = todayWATDateString(nowUtc);
+  const tomorrowDate = addDaysToWATDateString(todayDate, 1);
+
+  return {
+    startsInMinutes: isPast ? 0 : Math.floor(diffMs / 60000),
+    hoursUntil: Math.floor(diffMs / 3600000),
+    daysUntil: Math.floor(diffMs / 86400000),
+    isPast,
+    isToday: apptDate === todayDate,
+    isTomorrow: apptDate === tomorrowDate,
+    isWithin24h: !isPast && diffMs <= 86400000,
+    isWithinHour: !isPast && diffMs <= 3600000,
+  };
+}
+
 module.exports = {
   WAT_OFFSET_MS,
   WEEKDAYS,
@@ -110,5 +147,8 @@ module.exports = {
   weekdayForDateString,
   addDaysToWATDateString,
   formatWATTime,
+  formatWATFriendlyDate,
+  getWatGreeting,
+  computeCountdown,
   generateSlotsForBlock,
 };

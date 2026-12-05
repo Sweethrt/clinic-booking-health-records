@@ -90,3 +90,37 @@ The `Appointment` schema declares a **partial unique index** on `(doctor, startA
 | PATCH  | `/api/appointments/:id/cancel`     | Cookie + patient | Cancel               |
 
 **Notes field:** appointments carry an optional `notes` string (max 500 chars) for non-clinical context only (e.g. _"first visit"_). Per the brief, no diagnoses, prescriptions, or test results are stored. Epic 6 (later) will add a richer admin-side notes view — still non-clinical.
+
+---
+
+## Phase 7 — Patient Dashboard Backend
+
+**One-call dashboard.** `GET /api/dashboard` returns everything the patient dashboard needs:
+welcome (first name, greeting, member-since), next appointment, upcoming list (soonest first),
+recent history (completed + cancelled, most recent first), and exact counts per status.
+Each appointment is enriched with WAT display strings (`displayStart`, `displayEnd`, `displayDate`)
+and a `countdown` object (`isToday`, `isTomorrow`, `isWithin24h`, `daysUntil`, `hoursUntil`).
+The frontend needs zero timezone math.
+
+**Bucketed appointments.** `GET /api/appointments/mine?bucket=upcoming|history|completed|cancelled|all`
+filters the flat list. No bucket is a synonym for `all` (backward compatible with Phase 6).
+
+**Booking message fix.** Rebooking your own slot now returns
+_"You already have an appointment at that time (ref CS-XXXXX)"_ instead of the
+misleading _"slot no longer available"_. The `createBooking` conflict check
+was moved ahead of slot validation.
+
+**New endpoint:**
+
+| Method | Path             | Auth             | Purpose                |
+| ------ | ---------------- | ---------------- | ---------------------- |
+| GET    | `/api/dashboard` | Cookie + patient | Full dashboard payload |
+
+**Updated endpoint:**
+
+| Method | Path                              | Auth             | Purpose                   |
+| ------ | --------------------------------- | ---------------- | ------------------------- |
+| GET    | `/api/appointments/mine?bucket=…` | Cookie + patient | Filtered appointment list |
+
+**No caching.** Dashboard data is patient-specific and served with `Cache-Control: no-store`.
+The offline-first story remains unchanged: patient data never touches a cache.

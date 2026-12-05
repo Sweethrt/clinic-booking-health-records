@@ -1,9 +1,11 @@
 // controllers/appointmentController.js
-// Thin HTTP layer for patient bookings.
+// Patient booking HTTP layer.
 
 const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/apiError');
 const bookingService = require('../services/bookingService');
+
+const VALID_BUCKETS = new Set(['all', 'upcoming', 'history', 'completed', 'cancelled']);
 
 const create = asyncHandler(async (req, res) => {
   const { doctorId, startAt, notes } = req.body || {};
@@ -20,8 +22,12 @@ const create = asyncHandler(async (req, res) => {
 });
 
 const listMine = asyncHandler(async (req, res) => {
-  const appointments = await bookingService.listMine(req.user._id);
-  res.status(200).json({ status: 'ok', data: appointments });
+  const bucket = String(req.query.bucket || 'all').toLowerCase();
+  if (!VALID_BUCKETS.has(bucket)) {
+    throw new ApiError(422, 'bucket must be one of: all, upcoming, history, completed, cancelled.');
+  }
+  const data = await bookingService.listMineBucketed(req.user._id, bucket);
+  res.status(200).json({ status: 'ok', bucket, data });
 });
 
 const getMine = asyncHandler(async (req, res) => {

@@ -5,6 +5,7 @@ const patientRoutes = require('./patientRoutes');
 const clinicRoutes = require('./clinicRoutes');
 const doctorRoutes = require('./doctorRoutes');
 const appointmentRoutes = require('./appointmentRoutes');
+const dashboardRoutes = require('./dashboardRoutes');
 
 const router = express.Router();
 
@@ -13,5 +14,6 @@ router.use('/patients', patientRoutes);
 router.use('/clinics', clinicRoutes);
 router.use('/doctors', doctorRoutes);
 router.use('/appointments', appointmentRoutes);
+router.use('/dashboard', dashboardRoutes);
 
 module.exports = router;
