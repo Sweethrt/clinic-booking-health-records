@@ -124,3 +124,45 @@ was moved ahead of slot validation.
 
 **No caching.** Dashboard data is patient-specific and served with `Cache-Control: no-store`.
 The offline-first story remains unchanged: patient data never touches a cache.
+
+---
+
+## Phase 8 — Clinic Admin Backend
+
+All admin routes live under `/api/admin/*` and are guarded by three middleware
+in sequence:
+
+1. `authRequired` — session cookie must verify
+2. `requireRole(CLINIC_ADMIN)` — only clinic admins
+3. `requireOwnClinic` — session must be linked to a clinic; sets `req.adminClinicId`
+
+**Every service call uses `req.adminClinicId` as a filter.** Client-supplied
+`clinic`, `clinicId`, or `adminClinicId` values are ignored. Cross-clinic
+lookups return `404` (not `403`) to prevent enumeration.
+
+### Endpoints
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/admin/stats` | Clinic dashboard counts |
+| GET | `/api/admin/doctors` | List own-clinic doctors (`?q=&specialty=&active=`) |
+| POST | `/api/admin/doctors` | Create doctor |
+| GET | `/api/admin/doctors/:id` | Doctor detail |
+| PATCH | `/api/admin/doctors/:id` | Update doctor |
+| DELETE | `/api/admin/doctors/:id` | Soft-delete (blocks if upcoming appointments) |
+| PATCH | `/api/admin/doctors/:id/reactivate` | Reactivate |
+| GET | `/api/admin/doctors/:doctorId/schedules` | List schedules |
+| POST | `/api/admin/doctors/:doctorId/schedules` | Create schedule block |
+| DELETE | `/api/admin/schedules/:id` | Deactivate (blocks if appointments in block) |
+| GET | `/api/admin/appointments` | List (`?date=&from=&to=&doctorId=&status=&q=&page=&limit=`) |
+| GET | `/api/admin/appointments/:id` | Appointment detail |
+| PATCH | `/api/admin/appointments/:id/complete` | Mark completed (frees slot) |
+| PATCH | `/api/admin/appointments/:id/cancel` | Cancel (frees slot) |
+
+### Safety guarantees
+
+- **Doctor deactivation** is blocked when the doctor has future confirmed appointments (`409`).
+- **Schedule block deletion** is blocked when any future confirmed appointment falls within that block's weekday + time range (`409`). Up to 5 conflicting references are returned so the admin can find them.
+- **Completing or cancelling an appointment** drops the document out of the partial unique index (Phase 6), so the slot is instantly available for re-booking.
+- **Appointment status changes** are single-document atomic — no partial state.
+- **Cross-clinic attempts return 404**, never 403. An admin cannot learn whether a resource exists in another clinic.
