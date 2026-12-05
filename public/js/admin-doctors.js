@@ -1,0 +1,159 @@
+// admin-doctors.js
+
+import { initAdmin, escapeHtml } from '/js/admin-common.js';
+import { api } from '/js/api.js';
+import { toast } from '/js/toast.js';
+import { confirmDialog } from '/js/modal.js';
+
+const els = {
+  loading: document.getElementById('loading'),
+  table: document.getElementById('table-container'),
+  tbody: document.getElementById('doctors-tbody'),
+  addBtn: document.getElementById('add-doc-btn')
+};
+
+const SPECIALTIES = [
+  'General Practice', 'Pediatrics', 'Internal Medicine', 
+  'Obstetrics & Gynaecology', 'Dermatology', 'Cardiology'
+];
+
+async function init() {
+  const user = await initAdmin('doctors');
+  if (!user) return;
+
+  els.addBtn.onclick = () => openDoctorModal();
+  fetchDoctors();
+}
+
+async function fetchDoctors() {
+  els.loading.classList.remove('hidden');
+  els.table.classList.add('hidden');
+
+  try {
+    const { data } = await api.get('/api/admin/doctors?active=true');
+    renderTable(data);
+    els.loading.classList.add('hidden');
+    els.table.classList.remove('hidden');
+  } catch (err) {
+    els.loading.innerHTML = `<p class="text-danger">Failed to load doctors.</p>`;
+  }
+}
+
+function renderTable(doctors) {
+  if (doctors.length === 0) {
+    els.tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-6">No active doctors found.</td></tr>`;
+    return;
+  }
+
+  els.tbody.innerHTML = doctors.map(d => `
+    <tr>
+      <td data-label="Name">
+        <div class="text-sm font-semibold">${escapeHtml(d.fullName)}</div>
+        <div class="text-xs text-muted mt-1">${escapeHtml(d.email || 'No email')}</div>
+      </td>
+      <td data-label="Specialty"><span class="badge badge--neutral">${d.specialty}</span></td>
+      <td data-label="Duration">${d.consultationDurationMinutes} mins</td>
+      <td data-label="Status"><span class="badge badge--success">Active</span></td>
+      <td data-label="Actions">
+        <div class="table-actions">
+          <button class="btn btn--secondary btn--sm" onclick="editDoc('${d._id}')">Edit</button>
+          <button class="btn btn--ghost btn--sm text-danger" onclick="deactivateDoc('${d._id}')">Deactivate</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// Global actions
+window.editDoc = async (id) => {
+  try {
+    const { doctor } = await api.get(`/api/admin/doctors/${id}`);
+    openDoctorModal(doctor);
+  } catch (err) { toast.error('Failed to load doctor details.'); }
+};
+
+window.deactivateDoc = async (id) => {
+  if (!(await confirmDialog({ title: 'Deactivate Doctor?', body: 'This will hide them from the public directory. You cannot deactivate if they have upcoming appointments.', danger: true, confirmLabel: 'Deactivate' }))) return;
+  try {
+    await api.del(`/api/admin/doctors/${id}`);
+    toast.success('Doctor deactivated.');
+    fetchDoctors();
+  } catch (err) {
+    // 409 means they have upcoming appointments
+    toast.error(err.message || 'Failed to deactivate.');
+  }
+};
+
+// Modal Logic
+function openDoctorModal(doctor = null) {
+  const isEdit = !!doctor;
+  const title = isEdit ? 'Edit Doctor' : 'Add Doctor';
+  
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  backdrop.innerHTML = `
+    <div class="modal" style="max-width: 500px;">
+      <h2>${title}</h2>
+      <form id="doc-form" class="mt-4">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" name="fullName" class="form-control" required value="${isEdit ? escapeHtml(doctor.fullName) : ''}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Specialty</label>
+          <select name="specialty" class="form-control" required>
+            ${SPECIALTIES.map(s => `<option value="${s}" ${isEdit && doctor.specialty === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email (optional)</label>
+          <input type="email" name="email" class="form-control" value="${isEdit ? escapeHtml(doctor.email || '') : ''}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone (optional)</label>
+          <input type="tel" name="phone" class="form-control" value="${isEdit ? escapeHtml(doctor.phone || '') : ''}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Consultation Duration (mins)</label>
+          <input type="number" name="consultationDurationMinutes" class="form-control" min="10" max="120" required value="${isEdit ? doctor.consultationDurationMinutes : 30}">
+        </div>
+        <div class="modal__actions mt-6">
+          <button type="button" class="btn btn--ghost" id="doc-cancel">Cancel</button>
+          <button type="submit" class="btn btn--primary" id="doc-submit">${isEdit ? 'Save Changes' : 'Add Doctor'}</button>
+        </div>
+      </form>
+    </div>
+  `;
+  document.body.appendChild(backdrop);
+
+  const form = backdrop.querySelector('#doc-form');
+  backdrop.querySelector('#doc-cancel').onclick = () => backdrop.remove();
+  backdrop.onclick = (e) => { if (e.target === backdrop) backdrop.remove(); };
+
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = backdrop.querySelector('#doc-submit');
+    btn.disabled = true; btn.classList.add('is-loading');
+    
+    const formData = new FormData(form);
+    const payload = Object.fromEntries(formData.entries());
+    payload.consultationDurationMinutes = Number(payload.consultationDurationMinutes);
+
+    try {
+      if (isEdit) {
+        await api.patch(`/api/admin/doctors/${doctor._id}`, payload);
+        toast.success('Doctor updated.');
+      } else {
+        await api.post('/api/admin/doctors', payload);
+        toast.success('Doctor added.');
+      }
+      backdrop.remove();
+      fetchDoctors();
+    } catch (err) {
+      btn.disabled = false; btn.classList.remove('is-loading');
+      toast.error(err.message || 'Failed to save.');
+    }
+  };
+}
+
+init();
