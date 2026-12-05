@@ -1,0 +1,165 @@
+/* variables.css — ClearSlot design tokens.
+   Every color, size, radius, shadow, and motion value in the app lives here.
+   Later phases must reference these tokens. */
+
+:root {
+  /* ---- Brand palette ---- */
+  --color-teal-950: #041f19;
+  --color-teal-900: #052e26;
+  --color-teal-800: #073f34;
+  --color-teal-700: #0a5647;
+  --color-teal-600: #0b6d5a;   /* primary brand */
+  --color-teal-500: #148874;
+  --color-teal-400: #1fa48e;   /* gradient start */
+  --color-teal-300: #5cc4b1;
+  --color-teal-200: #a5e0d3;
+  --color-teal-100: #d4efe7;
+  --color-teal-50:  #e8f5f0;
+
+  --color-blue-900: #0f3a54;
+  --color-blue-700: #1a5f8a;
+  --color-blue-500: #2e7eab;
+  --color-blue-200: #b9d5e8;
+  --color-blue-100: #d9e8f3;
+
+  --color-mint-50:  #f0faf6;
+  --color-mint-100: #e0f3eb;
+
+  --color-ink-950: #071411;
+  --color-ink-900: #0f1a17;
+  --color-ink-800: #182825;
+  --color-ink-700: #1f2e2a;
+  --color-ink-600: #2c4340;
+  --color-ink-500: #3c5f58;
+  --color-ink-400: #527a72;
+  --color-ink-300: #6a8b83;
+  --color-ink-200: #a5b8b3;
+  --color-ink-100: #d4ddd9;
+  --color-ink-50:  #eef2f1;
+
+  --color-paper: #fbfdfb;
+  --color-paper-2: #f4f9f7;   /* subtle warm-neutral alt */
+  --color-white: #ffffff;
+
+  --color-amber-700: #8a6508;
+  --color-amber-500: #b8860b;
+  --color-amber-100: #fef3c7;
+
+  --color-danger-700: #a3312d;
+  --color-danger-500: #c73e3e;
+  --color-danger-100: #fbe6e6;
+
+  --color-violet-500: #7c5cb8;
+  --color-violet-100: #ece4f8;
+
+  /* ---- Gradients ---- */
+  --gradient-brand:      linear-gradient(135deg, #1fa48e 0%, #0a5647 100%);
+  --gradient-brand-soft: linear-gradient(135deg, #e8f5f0 0%, #d9e8f3 100%);
+  --gradient-mesh:
+    radial-gradient(1000px 550px at 92% -8%, rgba(31, 164, 142, 0.10) 0%, transparent 55%),
+    radial-gradient(800px 480px at -6% 105%, rgba(46, 126, 171, 0.07) 0%, transparent 55%);
+
+  /* ---- Semantic ---- */
+  --bg-page:       var(--color-paper);
+  --bg-surface:    var(--color-white);
+  --bg-subtle:     var(--color-mint-50);
+  --bg-subtle-2:   var(--color-paper-2);
+  --bg-inverse:    var(--color-ink-900);
+  --bg-brand-tint: var(--color-teal-50);
+
+  --fg-default:    var(--color-ink-900);
+  --fg-muted:      var(--color-ink-500);
+  --fg-subtle:     var(--color-ink-300);
+  --fg-inverse:    var(--color-white);
+  --fg-brand:      var(--color-teal-600);
+  --fg-link:       var(--color-teal-700);
+
+  --border-default: var(--color-ink-100);
+  --border-strong:  var(--color-ink-200);
+  --border-brand:   var(--color-teal-600);
+
+  /* ---- Shadows (layered for depth) ---- */
+  --shadow-xs: 0 1px 2px rgba(15, 26, 23, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 26, 23, 0.06), 0 1px 2px rgba(15, 26, 23, 0.04);
+  --shadow-md: 0 4px 14px rgba(15, 26, 23, 0.08), 0 2px 4px rgba(15, 26, 23, 0.04);
+  --shadow-lg: 0 16px 40px rgba(15, 26, 23, 0.10), 0 6px 12px rgba(15, 26, 23, 0.05);
+  --shadow-xl: 0 24px 60px rgba(15, 26, 23, 0.14), 0 8px 20px rgba(15, 26, 23, 0.06);
+  --shadow-brand: 0 8px 24px rgba(11, 109, 90, 0.20);
+  --focus-ring:   0 0 0 3px rgba(11, 109, 90, 0.28);
+  --focus-ring-danger: 0 0 0 3px rgba(199, 62, 62, 0.24);
+
+  /* ---- Typography ---- */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Consolas, monospace;
+
+  --fs-xs:   0.75rem;
+  --fs-sm:   0.875rem;
+  --fs-base: 1rem;
+  --fs-lg:   1.125rem;
+  --fs-xl:   1.25rem;
+  --fs-2xl:  1.5rem;
+  --fs-3xl:  1.875rem;
+  --fs-4xl:  2.25rem;
+  --fs-5xl:  3rem;
+  --fs-6xl:  3.75rem;
+
+  --lh-tight:   1.12;
+  --lh-snug:    1.32;
+  --lh-normal:  1.5;
+  --lh-relaxed: 1.65;
+
+  --fw-regular:  400;
+  --fw-medium:   500;
+  --fw-semibold: 600;
+  --fw-bold:     700;
+  --fw-extrabold: 800;
+
+  --tracking-tight: -0.025em;
+  --tracking-snug:  -0.015em;
+  --tracking-wide:  0.06em;
+
+  /* ---- Spacing (4px base) ---- */
+  --sp-1:  0.25rem;
+  --sp-2:  0.5rem;
+  --sp-3:  0.75rem;
+  --sp-4:  1rem;
+  --sp-5:  1.25rem;
+  --sp-6:  1.5rem;
+  --sp-8:  2rem;
+  --sp-10: 2.5rem;
+  --sp-12: 3rem;
+  --sp-16: 4rem;
+  --sp-20: 5rem;
+  --sp-24: 6rem;
+
+  /* ---- Radii ---- */
+  --radius-xs:   4px;
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   14px;
+  --radius-xl:   20px;
+  --radius-2xl:  28px;
+  --radius-pill: 999px;
+
+  /* ---- Layout ---- */
+  --container-md: 768px;
+  --container-lg: 1024px;
+  --container-xl: 1200px;
+  --header-height: 68px;
+
+  /* ---- Motion ---- */
+  --ease-out:   cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft:  cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: 150ms var(--ease-soft);
+  --transition-base: 220ms var(--ease-soft);
+  --transition-slow: 380ms var(--ease-soft);
+  --transition-reveal: 700ms var(--ease-out);
+
+  /* ---- Z-index ---- */
+  --z-header:          100;
+  --z-progress:        101;
+  --z-modal-backdrop:  500;
+  --z-modal:           501;
+  --z-back-to-top:     900;
+  --z-toast:           1000;
+}

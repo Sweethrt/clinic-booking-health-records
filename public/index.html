@@ -3,63 +3,337 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#0b6d5a" />
+  <meta name="description" content="ClearSlot — clear clinic appointment booking for Nigerian private clinics. Browse clinics, choose a doctor, book a slot in under a minute." />
   <title>ClearSlot — Clear Clinic Booking</title>
-  <style>
-    :root { color-scheme: light; }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: #f4faf8;
-      color: #0f2e2a;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-    }
-    main {
-      max-width: 560px;
-      width: 100%;
-      text-align: center;
-      background: #ffffff;
-      padding: 44px 28px;
-      border-radius: 18px;
-      border: 1px solid #d4ebe5;
-      box-shadow: 0 12px 40px rgba(15, 46, 42, 0.06);
-    }
-    .badge {
-      display: inline-block;
-      background: #d4efe7;
-      color: #0b6d5a;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-    }
-    h1 { margin: 20px 0 4px; font-size: 30px; letter-spacing: -0.01em; }
-    .tag { color: #0b6d5a; font-weight: 600; margin-bottom: 18px; }
-    p { color: #3c5f58; line-height: 1.65; margin: 0 0 16px; }
-    a { color: #0b6d5a; font-weight: 600; text-decoration: none; }
-    a:hover, a:focus { text-decoration: underline; }
-    code {
-      background: #eef7f4;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 13px;
-      color: #0b6d5a;
-    }
-    .foot { margin-top: 22px; font-size: 12px; color: #6a8b83; }
-  </style>
+
+  <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icons/logo-mark.svg" />
+  <link rel="mask-icon" href="/icons/favicon.svg" color="#0b6d5a" />
+  <link rel="stylesheet" href="/css/app.css" />
 </head>
 <body>
-  <main>
-    <span class="badge">Phase 1 — Foundation Ready</span>
-    <h1>ClearSlot</h1>
-    <div class="tag">Clear clinic booking.</div>
-    <p>The Express server is running and serving static files from <code>/public</code>. The clinic directory, booking engine, dashboards, and PWA arrive in later phases.</p>
-    <p>Try the health check: <a href="/api/health">/api/health</a></p>
-    <p class="foot">Fictional demo project. No real patient data is stored.</p>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a href="/" class="site-logo" aria-label="ClearSlot home">
+        <span class="site-logo__mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="logo-grad-h" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#1fa48e"/>
+                <stop offset="1" stop-color="#073f34"/>
+              </linearGradient>
+            </defs>
+            <rect width="40" height="40" rx="10" fill="url(#logo-grad-h)"/>
+            <circle cx="12" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
+            <circle cx="20" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
+            <circle cx="28" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
+            <path d="M7 26 L13 26 L17 18 L23 31 L27 22 L33 22"
+                  stroke="#fff" stroke-width="3"
+                  stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+        </span>
+        <span class="site-logo__word">ClearSlot</span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle"
+              aria-label="Open menu" aria-expanded="false"
+              aria-controls="primary-nav" type="button">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="site-nav" id="primary-nav" aria-label="Main">
+        <ul class="site-nav__list">
+          <li><a class="site-nav__link" href="/">Home</a></li>
+          <li><a class="site-nav__link" href="/clinics.html">Clinics</a></li>
+          <li class="site-nav__auth" data-nav-auth></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="offline-banner" id="offline-banner" role="status" hidden>
+    <span class="offline-banner__dot" aria-hidden="true"></span>
+    You’re offline. You can browse cached clinics, but signing in and booking require a connection.
+  </div>
+
+  <main id="main">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero__grid">
+          <div>
+            <span class="hero__eyebrow">Clear clinic booking · Nigeria</span>
+            <h1 class="hero__title">
+              Book your clinic visit<br>
+              <em>in under a minute.</em>
+            </h1>
+            <p class="hero__lede">
+              Browse trusted clinics, choose a doctor, and pick a time that
+              actually works. Every booking comes with a reference you can rely on.
+            </p>
+
+            <form class="search-form" action="/clinics.html" method="get" role="search" aria-label="Search clinics">
+              <label for="clinic-search" class="visually-hidden">Search clinics by name, area, or specialty</label>
+              <input id="clinic-search" class="search-form__input" type="search" name="q"
+                     placeholder="Search by clinic, area, or specialty — try &ldquo;Lekki&rdquo; or &ldquo;Pediatrics&rdquo;"
+                     autocomplete="off" />
+              <button type="submit" class="btn btn--primary">Search clinics</button>
+            </form>
+
+            <div class="hero__trust">
+              <span class="hero__trust-item">5 fictional demo clinics</span>
+              <span class="hero__trust-item">13 doctors across 6 specialties</span>
+              <span class="hero__trust-item">Lagos · Abuja · Port Harcourt · Ibadan</span>
+            </div>
+          </div>
+
+          <div class="hero__visual">
+            <aside class="hero__card" aria-hidden="true">
+              <div class="hero__badge-float">Instant confirmation</div>
+              <div class="hero__card-header">
+                <div>
+                  <div class="hero__card-eyebrow">Your next appointment</div>
+                  <div class="hero__card-date">Mon, 14 Dec · 10:00</div>
+                </div>
+                <span class="badge badge--success">Confirmed</span>
+              </div>
+              <dl>
+                <div class="hero__card-row"><dt>Doctor</dt><dd>Dr. Adaeze Nwosu</dd></div>
+                <div class="hero__card-row"><dt>Clinic</dt><dd>Lekki Medical Centre</dd></div>
+                <div class="hero__card-row"><dt>Area</dt><dd>Lekki Phase 1 · Lagos</dd></div>
+                <div class="hero__card-row"><dt>Duration</dt><dd>20 minutes</dd></div>
+              </dl>
+              <div class="hero__card-ref">
+                <span>Reference</span>
+                <strong>CS-4SXU3J25</strong>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TRUST BAR ============ -->
+    <section class="trust-bar">
+      <div class="container">
+        <div class="trust-bar__grid">
+          <div class="trust-bar__item">
+            <span class="trust-bar__number" data-count="5">0</span>
+            <span class="trust-bar__label">Demo clinics</span>
+          </div>
+          <div class="trust-bar__item">
+            <span class="trust-bar__number" data-count="13">0</span>
+            <span class="trust-bar__label">Doctors</span>
+          </div>
+          <div class="trust-bar__item">
+            <span class="trust-bar__number" data-count="6">0</span>
+            <span class="trust-bar__label">Specialties</span>
+          </div>
+          <div class="trust-bar__item">
+            <span class="trust-bar__number" data-count="100" data-suffix="%">0%</span>
+            <span class="trust-bar__label">WAT-aware</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FEATURED CLINICS ============ -->
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Clinics on ClearSlot</h2>
+        <p class="section-lede">A preview of the clinics patients can discover and book through the platform.</p>
+        <div class="clinic-grid" id="featured-clinics">
+          <!-- Filled by JS with skeleton placeholders, then real data -->
+        </div>
+        <div class="mt-8 text-center">
+          <a href="/clinics.html" class="btn btn--secondary">Browse all clinics</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HOW IT WORKS ============ -->
+    <section class="section" style="background: var(--bg-subtle);">
+      <div class="container">
+        <h2 class="section-title">How ClearSlot works</h2>
+        <p class="section-lede">Three clear steps. No phone calls, no back-and-forth, no guessing.</p>
+        <ol class="step-list stagger">
+          <li class="step">
+            <h3>Find your clinic</h3>
+            <p>Search by name, area, or specialty. Compare doctors, opening hours, and availability across clinics in your city.</p>
+          </li>
+          <li class="step">
+            <h3>Pick a slot</h3>
+            <p>Choose a doctor and a time that works for you. Slots update in real time — you only see times you can actually book.</p>
+          </li>
+          <li class="step">
+            <h3>Book with confidence</h3>
+            <p>Confirm your appointment and get a booking reference instantly. Reschedule or cancel from your dashboard whenever plans change.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ SPECIALTIES ============ -->
+    <section class="section section--compact">
+      <div class="container">
+        <h2 class="section-title">Browse by specialty</h2>
+        <p class="section-lede">We cover the specialties patients ask for most.</p>
+        <div class="chip-grid">
+          <a class="chip" href="/clinics.html?specialty=General%20Practice">General Practice</a>
+          <a class="chip" href="/clinics.html?specialty=Pediatrics">Pediatrics</a>
+          <a class="chip" href="/clinics.html?specialty=Internal%20Medicine">Internal Medicine</a>
+          <a class="chip" href="/clinics.html?specialty=Obstetrics%20%26%20Gynaecology">Obstetrics &amp; Gynaecology</a>
+          <a class="chip" href="/clinics.html?specialty=Dermatology">Dermatology</a>
+          <a class="chip" href="/clinics.html?specialty=Cardiology">Cardiology</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TESTIMONIALS ============ -->
+    <section class="section" style="background: var(--bg-subtle);">
+      <div class="container">
+        <h2 class="section-title">What patients say</h2>
+        <p class="section-lede">Fictional testimonials, but shaped like the real feedback we design for.</p>
+        <div class="testimonial-grid stagger">
+          <blockquote class="testimonial">
+            <p>"I booked a pediatric appointment for my daughter in under two minutes. No more calling three clinics to compare availability."</p>
+            <footer>
+              <span class="testimonial__avatar" aria-hidden="true">AO</span>
+              <div>
+                <cite>Adaeze O.</cite>
+                <span>Patient · Lagos</span>
+              </div>
+            </footer>
+          </blockquote>
+          <blockquote class="testimonial">
+            <p>"Rescheduling used to be a phone call I'd forget. Now it's three taps from my dashboard, and the new reference is instant."</p>
+            <footer>
+              <span class="testimonial__avatar" aria-hidden="true">TI</span>
+              <div>
+                <cite>Tunde I.</cite>
+                <span>Patient · Abuja</span>
+              </div>
+            </footer>
+          </blockquote>
+          <blockquote class="testimonial">
+            <p>"As a clinic admin, I see exactly who's coming in today and can mark visits complete in one click. Clean and predictable."</p>
+            <footer>
+              <span class="testimonial__avatar" aria-hidden="true">NB</span>
+              <div>
+                <cite>Ngozi B.</cite>
+                <span>Clinic admin · Port Harcourt</span>
+              </div>
+            </footer>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title text-center" style="justify-content: center;">Frequently asked questions</h2>
+        <p class="section-lede text-center mx-auto">Common questions about how ClearSlot works.</p>
+        <div class="faq-list">
+          <details class="faq">
+            <summary>Is ClearSlot a real clinic service?</summary>
+            <p>No. ClearSlot is a fictional demo project built to showcase clinic booking and clinic admin workflows for the Nigerian market. Every clinic, doctor, and patient is invented.</p>
+          </details>
+          <details class="faq">
+            <summary>Do I need an account to browse clinics?</summary>
+            <p>No. You can browse the clinic directory and view available doctors and appointment slots without signing in. An account is only needed when you want to book, reschedule, or view your own appointments.</p>
+          </details>
+          <details class="faq">
+            <summary>Can I cancel or reschedule after booking?</summary>
+            <p>Yes. Every booking gives you a reference number, and you can reschedule or cancel from your patient dashboard at any time before the appointment starts. The slot becomes immediately available for other patients.</p>
+          </details>
+          <details class="faq">
+            <summary>How does ClearSlot prevent double booking?</summary>
+            <p>Two patients who try to book the same slot at the same moment cannot both succeed. ClearSlot uses a database-level unique constraint on each doctor's time slot — one booking wins, the other patient is offered a fresh choice.</p>
+          </details>
+          <details class="faq">
+            <summary>Is my medical data stored?</summary>
+            <p>No. ClearSlot does not store diagnoses, prescriptions, laboratory results, or any real medical records. It stores only what's needed to book and manage appointments — full name, contact details, and appointment status.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CTA ============ -->
+    <section class="section">
+      <div class="container">
+        <div class="cta-panel">
+          <div>
+            <h2>Ready when you are.</h2>
+            <p>Create a free account to book, reschedule, and manage every clinic visit in one place.</p>
+          </div>
+          <a class="btn btn--primary btn--lg" href="/register.html">Create an account</a>
+        </div>
+      </div>
+    </section>
+
   </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div>
+          <a href="/" class="site-logo site-logo--inverse" aria-label="ClearSlot home">
+            <span class="site-logo__mark" aria-hidden="true">
+              <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="logo-grad-f" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#1fa48e"/>
+                    <stop offset="1" stop-color="#073f34"/>
+                  </linearGradient>
+                </defs>
+                <rect width="40" height="40" rx="10" fill="url(#logo-grad-f)"/>
+                <circle cx="12" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
+                <circle cx="20" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
+                <circle cx="28" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
+                <path d="M7 26 L13 26 L17 18 L23 31 L27 22 L33 22"
+                      stroke="#fff" stroke-width="3"
+                      stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              </svg>
+            </span>
+            <span class="site-logo__word">ClearSlot</span>
+          </a>
+          <p class="site-footer__tagline">Clear clinic booking. Built for Nigeria.</p>
+        </div>
+        <div>
+          <h3 class="site-footer__heading">Product</h3>
+          <ul class="site-footer__links">
+            <li><a href="/clinics.html">Find a clinic</a></li>
+            <li><a href="/register.html">Create account</a></li>
+            <li><a href="/login.html">Sign in</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="site-footer__heading">Clinic admins</h3>
+          <ul class="site-footer__links">
+            <li><a href="/admin/dashboard.html">Admin dashboard</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="site-footer__heading">About</h3>
+          <p class="site-footer__disclaimer">
+            Fictional demo project. All clinics, doctors, and patients are
+            invented. No real medical records, diagnoses, or prescriptions are stored.
+          </p>
+        </div>
+      </div>
+      <div class="site-footer__bottom">
+        <span>© <span id="current-year">2026</span> ClearSlot Health · Demo only</span>
+        <span>Lagos · Abuja · Port Harcourt · Ibadan</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
 </body>
 </html>

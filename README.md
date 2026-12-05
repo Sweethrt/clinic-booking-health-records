@@ -142,22 +142,22 @@ lookups return `404` (not `403`) to prevent enumeration.
 
 ### Endpoints
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/api/admin/stats` | Clinic dashboard counts |
-| GET | `/api/admin/doctors` | List own-clinic doctors (`?q=&specialty=&active=`) |
-| POST | `/api/admin/doctors` | Create doctor |
-| GET | `/api/admin/doctors/:id` | Doctor detail |
-| PATCH | `/api/admin/doctors/:id` | Update doctor |
-| DELETE | `/api/admin/doctors/:id` | Soft-delete (blocks if upcoming appointments) |
-| PATCH | `/api/admin/doctors/:id/reactivate` | Reactivate |
-| GET | `/api/admin/doctors/:doctorId/schedules` | List schedules |
-| POST | `/api/admin/doctors/:doctorId/schedules` | Create schedule block |
-| DELETE | `/api/admin/schedules/:id` | Deactivate (blocks if appointments in block) |
-| GET | `/api/admin/appointments` | List (`?date=&from=&to=&doctorId=&status=&q=&page=&limit=`) |
-| GET | `/api/admin/appointments/:id` | Appointment detail |
-| PATCH | `/api/admin/appointments/:id/complete` | Mark completed (frees slot) |
-| PATCH | `/api/admin/appointments/:id/cancel` | Cancel (frees slot) |
+| Method | Path                                     | Purpose                                                     |
+| ------ | ---------------------------------------- | ----------------------------------------------------------- |
+| GET    | `/api/admin/stats`                       | Clinic dashboard counts                                     |
+| GET    | `/api/admin/doctors`                     | List own-clinic doctors (`?q=&specialty=&active=`)          |
+| POST   | `/api/admin/doctors`                     | Create doctor                                               |
+| GET    | `/api/admin/doctors/:id`                 | Doctor detail                                               |
+| PATCH  | `/api/admin/doctors/:id`                 | Update doctor                                               |
+| DELETE | `/api/admin/doctors/:id`                 | Soft-delete (blocks if upcoming appointments)               |
+| PATCH  | `/api/admin/doctors/:id/reactivate`      | Reactivate                                                  |
+| GET    | `/api/admin/doctors/:doctorId/schedules` | List schedules                                              |
+| POST   | `/api/admin/doctors/:doctorId/schedules` | Create schedule block                                       |
+| DELETE | `/api/admin/schedules/:id`               | Deactivate (blocks if appointments in block)                |
+| GET    | `/api/admin/appointments`                | List (`?date=&from=&to=&doctorId=&status=&q=&page=&limit=`) |
+| GET    | `/api/admin/appointments/:id`            | Appointment detail                                          |
+| PATCH  | `/api/admin/appointments/:id/complete`   | Mark completed (frees slot)                                 |
+| PATCH  | `/api/admin/appointments/:id/cancel`     | Cancel (frees slot)                                         |
 
 ### Safety guarantees
 
@@ -166,3 +166,84 @@ lookups return `404` (not `403`) to prevent enumeration.
 - **Completing or cancelling an appointment** drops the document out of the partial unique index (Phase 6), so the slot is instantly available for re-booking.
 - **Appointment status changes** are single-document atomic — no partial state.
 - **Cross-clinic attempts return 404**, never 403. An admin cannot learn whether a resource exists in another clinic.
+
+---
+
+## Phase 9 — Frontend Foundation
+
+The frontend is now real. Every page under `public/` uses a shared design
+system and shared JavaScript. No frameworks, no bundler, no npm packages —
+just ES modules served directly by Express.
+
+### Design system
+
+- **`public/css/variables.css`** — every color, spacing value, radius, shadow, typography token the app will ever use. Later phases reference tokens; they never hardcode a hex value.
+- **`public/css/reset.css`** — modern reset (box-sizing, focus-visible, reduced-motion).
+- **`public/css/base.css`** — typography, layout primitives, skip link, offline banner.
+- **`public/css/components.css`** — header/nav, buttons, badges, cards, forms, hero, step list, chip grid, CTA panel, footer, toast, modal.
+- **`public/css/utilities.css`** — small, non-generative helpers.
+- **`public/css/app.css`** — single entry point that `@import`s everything. Every page links only this file.
+
+### Shared JavaScript (ES modules)
+
+- **`js/api.js`** — the only place `fetch` is called. Sends credentials, throws typed `ApiError`, fails fast offline.
+- **`js/toast.js`** — non-blocking notifications (`toast.success`, `.error`, `.warn`, `.info`).
+- **`js/modal.js`** — accessible dialog helpers (`confirmDialog`, `alertDialog`) with focus trap and Escape.
+- **`js/validate.js`** — client-side validators mirroring server rules; field-level error helpers.
+- **`js/format.js`** — WAT-aware date/time display helpers.
+- **`js/auth.js`** — `getCurrentUser`, `logout`, `requireAuth`, `requireRole`. Never stores anything client-side; the session lives in the httpOnly cookie.
+- **`js/nav.js`** — mobile menu, active-link marking, auth-aware header actions.
+- **`js/app.js`** — boot: nav, offline banner, footer year. Loaded on every page.
+
+### Pages
+
+- **`index.html`** — real homepage: hero with search, "how it works", specialties grid, CTA, footer.
+- **Placeholders** for every subsequent phase: `clinics.html`, `clinic-details.html`, `doctor.html`, `login.html`, `register.html`, `dashboard.html`, `profile.html`, `booking.html`, `booking-confirmation.html`, `offline.html`, and `admin/{dashboard,doctors,schedules,appointments}.html`. Each is a fully formed HTML page with the site header, footer, and a "coming in Phase X" card.
+- **`404.html`** — restyled to match the design system.
+
+### What "offline-aware" means in Phase 9
+
+- The offline banner (`<div id="offline-banner">`) shows when `navigator.onLine` is false. It tells users clearly that signing in and booking require a connection — the honest behavior the brief's "no private data in cache" rule demands.
+- `api.js` short-circuits offline: it throws `ApiError(0, 'You are offline...')` before attempting `fetch`, so future UI code can distinguish offline from server errors cleanly.
+- Service worker, manifest, and installable PWA arrive in Phase 15.
+
+### Visual identity
+
+The palette intentionally sits in the healthcare space — deep medical teal
+(`#0b6d5a`) as the primary, rich blue as the secondary, soft mint as the
+subtle background, off-white paper for surfaces, charcoal ink for text, and
+amber/danger for state. Typography is system-ui with tight tracking on
+headlines. Components avoid the generic SaaS look: cards are bordered, not
+shadowed to death; the hero has a real product-shaped visual (a mini
+appointment card), not a stock photo; buttons use a small `translateY` on
+`:active` rather than the usual scale-up lift.
+
+---
+
+## Phase 9.5 — Premium design upgrade
+
+The Phase 9 foundation was functional. This upgrade makes it premium without
+adding a single dependency or build step.
+
+### Brand assets
+
+- **`public/icons/favicon.svg`** — the app icon: gradient teal tile, three slot dots, one ECG pulse.
+- **`public/icons/logo-mark.svg`** — the standalone mark (used by the PWA manifest in Phase 15).
+- **`public/icons/logo-mark-inverse.svg`** — the mark without its outer tile, for dark surfaces.
+
+The wordmark is rendered as HTML text (not baked into the SVG) so it always uses the page's own font stack and stays selectable.
+
+### Design system refinements
+
+- **`variables.css`** — expanded palette (`teal-950`, `blue-200`, `ink-950`, `violet`), gradient tokens, `--transition-reveal`, `--tracking-*` tokens, refined shadow scale (`--shadow-xl`, `--shadow-brand`), tighter radii (`--radius-lg: 14px`, `--radius-xl: 20px`).
+- **`components.css`** — sticky header that adds shadow on scroll, buttons with gradient shine sweep, hero with grid-mesh background + floating confirmation badge, trust bar with counters, featured-clinic cards with skeleton loaders, testimonials with initials avatars, native `<details>`-based FAQ accordion, richer CTA panel with layered radial highlights.
+- **`animations.css`** — scroll reveal, stagger groups, and a full `prefers-reduced-motion` fallback that strips every transition.
+- **`animations.js`** — IntersectionObserver-based reveal + counters, sticky-header watcher, scroll progress bar, back-to-top button.
+
+### Homepage
+
+Now includes: hero (with grid mesh, floating badge, mock card), animated trust bar, **three live featured clinics** fetched from `/api/clinics?limit=3` with skeleton loading, three-step how-it-works, specialties grid, patient testimonials, FAQ accordion, CTA, footer. All content is either real backend data or clearly fictional.
+
+### Everywhere
+
+Every page now ships the correct `<link rel="icon" type="image/svg+xml">`, `<link rel="apple-touch-icon">`, `<link rel="mask-icon">` tags. Every page includes the scroll progress bar and back-to-top button (injected by JS). Every page respects reduced-motion.

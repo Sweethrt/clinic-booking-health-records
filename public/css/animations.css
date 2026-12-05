@@ -1,0 +1,49 @@
+/* animations.css — scroll reveal + micro-interactions.
+   Everything here is enhancement-only. With prefers-reduced-motion: reduce,
+   all reveal states are fully visible and no transforms run. */
+
+/* ---- Scroll reveal ---- */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity var(--transition-reveal),
+    transform var(--transition-reveal);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---- Stagger groups ---- */
+.stagger > * {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 500ms var(--ease-out),
+    transform 500ms var(--ease-out);
+}
+.stagger.is-visible > * {
+  opacity: 1;
+  transform: none;
+}
+.stagger.is-visible > *:nth-child(1) { transition-delay: 40ms; }
+.stagger.is-visible > *:nth-child(2) { transition-delay: 100ms; }
+.stagger.is-visible > *:nth-child(3) { transition-delay: 160ms; }
+.stagger.is-visible > *:nth-child(4) { transition-delay: 220ms; }
+.stagger.is-visible > *:nth-child(5) { transition-delay: 280ms; }
+.stagger.is-visible > *:nth-child(6) { transition-delay: 340ms; }
+
+/* ---- Reduced motion: strip every transition ---- */
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .stagger > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .hero__badge-float { animation: none !important; }
+  .offline-banner__dot { animation: none !important; }
+  .btn--primary::before { display: none; }
+}
