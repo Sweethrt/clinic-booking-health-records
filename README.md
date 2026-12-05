@@ -5,33 +5,35 @@ appointments.
 
 > **Demo project.** All clinics, doctors, patients, and appointments are
 > fictional. This application does **not** store real diagnoses, prescriptions,
-> laboratory results, or any real medical records. Appointment notes will be
-> non-clinical, optional free text.
+> laboratory results, or any real medical records.
 
 ## Current status
 
-**Phase 1 — Project scaffold and Express foundation.**
+**Phase 2 — MongoDB and Mongoose foundation.**
 
-- [x] Node.js project + npm scripts
-- [x] Folder architecture
-- [x] Express app with JSON body parsing
-- [x] Static file serving from `/public`
-- [x] `/api/health` endpoint
-- [x] Centralized error handler
-- [x] Friendly HTML 404 and JSON API 404
-- [x] `.env` + `.env.example` + `.gitignore`
-- [x] Git initialized
+- [x] Mongoose installed
+- [x] `config/db.js` connection module
+- [x] `config/constants.js` shared enums
+- [x] `utils/schemaOptions.js` shared schema options
+- [x] `utils/dbState.js` health-check helpers
+- [x] `utils/checkDb.js` standalone connection checker
+- [x] `models/User.js` — patients + clinic admins, unique email, role enum
+- [x] `models/Clinic.js` — text search index, city/area compound index
+- [x] `models/index.js` barrel export
+- [x] `/api/health` now reports database state
+- [x] Server refuses to start without a database connection
+- [x] `npm run dbcheck` verifies the connection
 
 ## Requirements
 
 - Node.js **20 LTS** or newer
 - npm **10** or newer
-- Git
+- MongoDB — local (Community Server) or a free Atlas cluster
 
 ## Setup
 
 ```powershell
 npm install
 Copy-Item .env.example .env
-Th
+# Then edit .env and fill in MONGODB_URI (Atlas or local).
 ```
