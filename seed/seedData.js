@@ -315,3 +315,41 @@ const demoPatients = [
 ];
 
 module.exports = { clinics, doctors, clinicAdmins, demoPatients };
+
+// Sample appointments for the demo patient. These are created by runSeed.js
+// using relative dates so they stay relevant whenever the seed is re-run.
+//
+// `daysFromToday` is adjusted forward or back to land on a working day for
+// the specified doctor. `timeWAT` is chosen to fall inside that doctor's
+// schedule so the "confirmed" record represents a real occupied slot.
+const sampleAppointments = [
+  {
+    patientEmail: 'demo.patient@clearslot.test',
+    doctorEmail: 'adaeze.nwosu@lekki-medical.test',
+    direction: 'next',
+    approxDaysFromToday: 7,
+    timeWAT: '10:00',
+    status: 'confirmed',
+    notes: 'First visit — please allow extra time.',
+  },
+  {
+    patientEmail: 'demo.patient@clearslot.test',
+    doctorEmail: 'adaeze.nwosu@lekki-medical.test',
+    direction: 'prev',
+    approxDaysFromToday: 14,
+    timeWAT: '11:00',
+    status: 'completed',
+    notes: '',
+  },
+  {
+    patientEmail: 'demo.patient@clearslot.test',
+    doctorEmail: 'tunde.bakare@lekki-medical.test',
+    direction: 'prev',
+    approxDaysFromToday: 7,
+    timeWAT: '09:30',
+    status: 'cancelled',
+    notes: 'Cancelled due to travel.',
+  },
+];
+
+module.exports.sampleAppointments = sampleAppointments;

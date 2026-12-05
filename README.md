@@ -68,3 +68,25 @@ public directory), per the brief's "no private data in cache" rule.
 ## License
 
 MIT
+
+---
+
+## Phase 6 — Appointment Booking Engine
+
+**How double-booking is prevented:**
+
+The `Appointment` schema declares a **partial unique index** on `(doctor, startAt)` filtered to `status: "confirmed"`. When two patients attempt to book the same slot, MongoDB serializes the two inserts at the storage engine level — exactly one succeeds, the other throws `E11000` and the API returns `409`. When a booking is cancelled or completed, it drops out of the partial index and the slot is instantly free again, with zero extra code.
+
+**Reschedule atomicity:** reschedule is a single `findOneAndUpdate` on the appointment document. MongoDB guarantees per-document atomicity, so the old slot is released and the new slot is reserved in one indivisible operation. If the new slot is already booked, the update fails and the appointment stays on its original slot. No transaction needed — no second document is touched.
+
+**New endpoints:**
+
+| Method | Path                               | Auth             | Purpose              |
+| ------ | ---------------------------------- | ---------------- | -------------------- |
+| POST   | `/api/appointments`                | Cookie + patient | Book a slot          |
+| GET    | `/api/appointments/mine`           | Cookie + patient | My appointments      |
+| GET    | `/api/appointments/:id`            | Cookie + patient | Single appointment   |
+| PATCH  | `/api/appointments/:id/reschedule` | Cookie + patient | Move to another slot |
+| PATCH  | `/api/appointments/:id/cancel`     | Cookie + patient | Cancel               |
+
+**Notes field:** appointments carry an optional `notes` string (max 500 chars) for non-clinical context only (e.g. _"first visit"_). Per the brief, no diagnoses, prescriptions, or test results are stored. Epic 6 (later) will add a richer admin-side notes view — still non-clinical.

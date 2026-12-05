@@ -1,10 +1,11 @@
 // services/scheduleService.js
-// Schedule management (Phase 8 admin) + availability computation
-// (Phase 5 public API and Phase 6 booking).
+// Schedule management + availability computation.
+// Phase 6: availability now EXCLUDES already-booked slots.
 
 const mongoose = require('mongoose');
 const Schedule = require('../models/Schedule');
 const Doctor = require('../models/Doctor');
+const Appointment = require('../models/Appointment');
 const ApiError = require('../utils/apiError');
 const {
   HHMM_RE,
@@ -26,9 +27,7 @@ async function assertNoOverlap({ doctor, weekday, startTime, endTime, excludeId 
     weekday,
     isActive: true,
     ...(excludeId ? { _id: { $ne: excludeId } } : {}),
-  })
-    .select('startTime endTime')
-    .lean();
+  }).select('startTime endTime').lean();
 
   const newStart = hmToMinutes(startTime);
   const newEnd = hmToMinutes(endTime);
@@ -66,8 +65,6 @@ async function getDoctorAvailability({ doctorId, fromDateStr, days = 1, nowUtc =
   if (!doctor) throw new ApiError(404, 'Doctor not found.');
 
   const clampedDays = Math.min(14, Math.max(1, Math.floor(Number(days)) || 1));
-
-  // Validation only — parseDateLabel throws on malformed dates.
   parseDateLabel(fromDateStr);
 
   const dates = [];
@@ -76,13 +73,25 @@ async function getDoctorAvailability({ doctorId, fromDateStr, days = 1, nowUtc =
   }
   const weekdays = [...new Set(dates.map(weekdayForDateString))];
 
-  const schedules = await Schedule.find({
-    doctor: doctor._id,
-    isActive: true,
-    weekday: { $in: weekdays },
-  })
-    .select('weekday startTime endTime')
-    .lean();
+  // Two queries in parallel: schedule blocks and confirmed appointments
+  // in the same date range.
+  const rangeStart = new Date(`${dates[0]}T00:00:00+01:00`);
+  const rangeEnd   = new Date(`${addDaysToWATDateString(dates[dates.length - 1], 1)}T00:00:00+01:00`);
+
+  const [schedules, bookedAppointments] = await Promise.all([
+    Schedule.find({
+      doctor: doctor._id,
+      isActive: true,
+      weekday: { $in: weekdays },
+    }).select('weekday startTime endTime').lean(),
+    Appointment.find({
+      doctor: doctor._id,
+      status: 'confirmed',
+      startAt: { $gte: rangeStart, $lt: rangeEnd },
+    }).select('startAt').lean(),
+  ]);
+
+  const bookedSet = new Set(bookedAppointments.map((a) => a.startAt.getTime()));
 
   const blocksByWeekday = {};
   for (const s of schedules) {
@@ -105,15 +114,12 @@ async function getDoctorAvailability({ doctorId, fromDateStr, days = 1, nowUtc =
           dateStr, block.startTime, block.endTime, durationMinutes
         );
         for (const s of slots) {
-          if (s.startAt.getTime() > nowUtc.getTime()) {
-            allSlots.push(s);
-          }
+          if (s.startAt.getTime() <= nowUtc.getTime()) continue;  // past
+          if (bookedSet.has(s.startAt.getTime())) continue;       // booked
+          allSlots.push(s);
         }
-      } catch (_) {
-        // Skip malformed blocks rather than fail the whole day.
-      }
+      } catch (_) { /* skip malformed block */ }
     }
-
     allSlots.sort((a, b) => a.startAt.getTime() - b.startAt.getTime());
 
     dayResults.push({
@@ -139,21 +145,13 @@ async function getDoctorAvailability({ doctorId, fromDateStr, days = 1, nowUtc =
 }
 
 async function listSchedulesForDoctor(doctorId) {
-  if (!mongoose.isValidObjectId(doctorId)) {
-    throw new ApiError(404, 'Doctor not found.');
-  }
-  return Schedule.find({ doctor: doctorId, isActive: true })
-    .sort({ weekday: 1, startTime: 1 })
-    .lean();
+  if (!mongoose.isValidObjectId(doctorId)) throw new ApiError(404, 'Doctor not found.');
+  return Schedule.find({ doctor: doctorId, isActive: true }).sort({ weekday: 1, startTime: 1 }).lean();
 }
 
 async function deactivateSchedule(scheduleId) {
-  if (!mongoose.isValidObjectId(scheduleId)) {
-    throw new ApiError(404, 'Schedule not found.');
-  }
-  const s = await Schedule.findByIdAndUpdate(
-    scheduleId, { isActive: false }, { new: true }
-  );
+  if (!mongoose.isValidObjectId(scheduleId)) throw new ApiError(404, 'Schedule not found.');
+  const s = await Schedule.findByIdAndUpdate(scheduleId, { isActive: false }, { new: true });
   if (!s) throw new ApiError(404, 'Schedule not found.');
   return s;
 }
