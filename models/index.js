@@ -1,8 +1,9 @@
 // models/index.js
-// Barrel export — later phases can do `const { User, Clinic } = require('../models')`
-// instead of requiring each file individually.
+// Barrel export.
 
 const User = require('./User');
 const Clinic = require('./Clinic');
+const Doctor = require('./Doctor');
+const Schedule = require('./Schedule');
 
-module.exports = { User, Clinic };
+module.exports = { User, Clinic, Doctor, Schedule };

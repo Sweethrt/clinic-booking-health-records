@@ -1,13 +1,18 @@
 // utils/validators.js
-// Hand-rolled request body validators. Return an array of { field, message }
-// objects. An empty array means "valid". The controller turns a non-empty
-// array into an ApiError(422, ...).
+// Hand-rolled request body validators + shared helpers.
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^\+?[0-9\s\-()]{7,20}$/;
 
 function isNonEmptyString(v) {
   return typeof v === 'string' && v.trim().length > 0;
+}
+
+// Escape a user-supplied string so it can be safely used inside a RegExp
+// without matching RegExp metacharacters. Prevents ReDoS via patterns like
+// `(a+)+$`. Used by Phase 4's clinic/doctor search.
+function escapeRegex(s) {
+  return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 function validateRegistration(body) {
@@ -78,4 +83,4 @@ function validateProfileUpdate(body) {
   return errors;
 }
 
-module.exports = { validateRegistration, validateLogin, validateProfileUpdate };
+module.exports = { validateRegistration, validateLogin, validateProfileUpdate, escapeRegex };

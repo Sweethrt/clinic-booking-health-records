@@ -1,3 +1,5 @@
+# ClearSlot — Clear Clinic Booking MVP
+
 A fictional healthtech MVP built with Node.js, Express, and MongoDB. Works
 both **online** (full functionality) and **offline** (cached shells +
 public directory), per the brief's "no private data in cache" rule.
@@ -7,45 +9,62 @@ public directory), per the brief's "no private data in cache" rule.
 
 ## Current status
 
-**Phase 3 — Authentication and User Management.**
+**Phase 5 — Schedule and Availability Engine.**
 
-- [x] bcrypt password hashing (10 rounds)
-- [x] JWT session cookie (httpOnly, sameSite=lax, 7-day TTL)
-- [x] `/api/auth/register`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`
-- [x] `/api/patients/me` GET and PATCH
-- [x] Role middleware (`authRequired`, `requireRole`)
-- [x] Rate limiting on register and login (10 req / 15 min / IP)
-- [x] `Cache-Control: no-store` on every `/api/*` response
-- [x] `/api/ping` for frontend connectivity detection
-- [x] `JWT_SECRET` gate at startup
-- [x] Centralized error handler distinguishes expected vs. unexpected errors
-- [x] Session token **never** returned in JSON — httpOnly cookie only
+- [x] `models/Schedule.js` — recurring weekly blocks per doctor
+- [x] Overlap prevention at the service layer
+- [x] `utils/timeUtils.js` — WAT-safe date parsing, slot generation
+- [x] `services/scheduleService.js` — availability computation
+- [x] `GET /api/doctors/:id/availability` — public, cached, supports date or range
+- [x] Seed: realistic schedules for all 13 doctors
+- [x] All times stored in UTC, presented in WAT (Africa/Lagos)
 
 ## Offline architecture
 
-| Category                            | Offline behavior                        |
-| ----------------------------------- | --------------------------------------- |
-| Static HTML / CSS / JS shells       | ✅ Cached by service worker (Phase 15)  |
-| Public clinic directory             | ✅ Cached read-only snapshot (Phase 15) |
-| Auth (register / login / logout)    | ❌ Requires connection (by design)      |
-| Any authenticated request           | ❌ Requires connection (by design)      |
-| Any response containing patient PII | ❌ Never cached (enforced by no-store)  |
+| Category                            | Offline behavior                       |
+| ----------------------------------- | -------------------------------------- |
+| Static HTML / CSS / JS shells       | ✅ Cached by service worker (Phase 15) |
+| Public clinic + doctor directory    | ✅ Cached (`public` cache header)      |
+| **Public availability data**        | ✅ **Cached** (`public` cache header)  |
+| Auth (register / login / logout)    | ❌ Requires connection (`no-store`)    |
+| Any authenticated request           | ❌ Requires connection (`no-store`)    |
+| Any response containing patient PII | ❌ Never cached (`no-store`)           |
 
-The app **gracefully degrades**: offline visitors see the cached directory
-and a clear "you are offline — sign in when you reconnect" state. No
-feature ever shows a blank screen or raw error.
+## Scripts
 
-## Requirements
+| Command           | Purpose                               |
+| ----------------- | ------------------------------------- |
+| `npm run dev`     | Start with nodemon                    |
+| `npm start`       | Production start                      |
+| `npm run dbcheck` | Verify MongoDB connection + indexes   |
+| `npm run seed`    | Load fictional demo data (idempotent) |
 
-- Node.js **20 LTS+**, npm **10+**
-- MongoDB (local or free Atlas cluster)
+## Demo credentials
 
-## Setup
+| Role              | Email                                               | Password          |
+| ----------------- | --------------------------------------------------- | ----------------- |
+| Patient           | `demo.patient@clearslot.test`                       | `PatientDemo123!` |
+| Clinic admin (×5) | `{lekki,ikeja,wuse,ph,bodija}.admin@clearslot.test` | `AdminDemo123!`   |
 
-```powershell
-npm install
-Copy-Item .env.example .env
-# Fill in MONGODB_URI and JWT_SECRET in .env
-npm run dbcheck
-npm run dev
-```
+## API surface (Phases 1–5)
+
+| Method | Path                            | Auth   | Cache    | Purpose                         |
+| ------ | ------------------------------- | ------ | -------- | ------------------------------- |
+| GET    | `/api/health`                   | —      | no-store | Service + DB health             |
+| GET    | `/api/ping`                     | —      | no-store | Connectivity check              |
+| POST   | `/api/auth/register`            | —      | no-store | Create patient account          |
+| POST   | `/api/auth/login`               | —      | no-store | Log in (sets cookie)            |
+| POST   | `/api/auth/logout`              | —      | no-store | Log out                         |
+| GET    | `/api/auth/me`                  | Cookie | no-store | Who am I                        |
+| GET    | `/api/patients/me`              | Cookie | no-store | Read own profile                |
+| PATCH  | `/api/patients/me`              | Cookie | no-store | Update own profile              |
+| GET    | `/api/clinics`                  | —      | public   | List clinics (search/filter)    |
+| GET    | `/api/clinics/meta/filters`     | —      | public   | Available cities + specialties  |
+| GET    | `/api/clinics/:id`              | —      | public   | Single clinic with doctors      |
+| GET    | `/api/doctors`                  | —      | public   | List doctors                    |
+| GET    | `/api/doctors/:id`              | —      | public   | Single doctor with clinic       |
+| GET    | `/api/doctors/:id/availability` | —      | public   | Available slots (date or range) |
+
+## License
+
+MIT
