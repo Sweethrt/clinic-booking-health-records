@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="light" />
   <meta name="theme-color" content="#0b6d5a" />
-  <title>Find a clinic — ClearSlot</title>
+  <title>Find a Clinic — ClearSlot</title>
   <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
   <link rel="apple-touch-icon" href="/icons/logo-mark.svg" />
   <link rel="stylesheet" href="/css/app.css" />
@@ -18,26 +17,17 @@
       <a href="/" class="site-logo" aria-label="ClearSlot home">
         <span class="site-logo__mark" aria-hidden="true">
           <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="logo-grad-ph" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#1fa48e"/>
-                <stop offset="1" stop-color="#073f34"/>
-              </linearGradient>
-            </defs>
-            <rect width="40" height="40" rx="10" fill="url(#logo-grad-ph)"/>
+            <defs><linearGradient id="lg-h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa48e"/><stop offset="1" stop-color="#073f34"/></linearGradient></defs>
+            <rect width="40" height="40" rx="10" fill="url(#lg-h)"/>
             <circle cx="12" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
             <circle cx="20" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
             <circle cx="28" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
-            <path d="M7 26 L13 26 L17 18 L23 31 L27 22 L33 22"
-                  stroke="#fff" stroke-width="3"
-                  stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M7 26 L13 26 L17 18 L23 31 L27 22 L33 22" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
           </svg>
         </span>
         <span class="site-logo__word">ClearSlot</span>
       </a>
-      <button class="nav-toggle" id="nav-toggle"
-              aria-label="Open menu" aria-expanded="false"
-              aria-controls="primary-nav" type="button">
+      <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav" type="button">
         <span></span><span></span><span></span>
       </button>
       <nav class="site-nav" id="primary-nav" aria-label="Main">
@@ -55,15 +45,51 @@
     You are offline. You can browse cached clinics, but signing in and booking require a connection.
   </div>
 
-  <main id="main" class="section">
-    <div class="container container--md">
-      <div class="stub-card reveal">
-        <span class="badge badge--amber">Phase 10</span>
-        <h1>Browse clinics</h1>
-        <p>The searchable clinic directory with filters by area, city, and specialty lands in Phase 10.</p>
-        <a href="/" class="btn btn--secondary">Back to homepage</a>
+  <main id="main">
+    <!-- Header Section -->
+    <section class="section section--compact" style="background: var(--bg-subtle); border-bottom: 1px solid var(--border-default);">
+      <div class="container">
+        <h1 class="section-title" style="margin-bottom: var(--sp-4);">Find a clinic</h1>
+        
+        <!-- Filter Bar -->
+        <form id="filter-form" class="directory-filters">
+          <div class="directory-filters__search">
+            <label for="q" class="visually-hidden">Search clinics</label>
+            <input type="search" id="q" name="q" placeholder="Search by clinic, area, or specialty..." class="form-control" autocomplete="off">
+          </div>
+          <div class="directory-filters__select">
+            <label for="city" class="visually-hidden">City</label>
+            <select id="city" name="city" class="form-control">
+              <option value="">All Cities</option>
+            </select>
+          </div>
+          <div class="directory-filters__select">
+            <label for="specialty" class="visually-hidden">Specialty</label>
+            <select id="specialty" name="specialty" class="form-control">
+              <option value="">All Specialties</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn--primary">Search</button>
+        </form>
       </div>
-    </div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="section">
+      <div class="container">
+        <div class="directory-header">
+          <p id="results-count" class="text-muted">Loading clinics...</p>
+        </div>
+        
+        <div class="clinic-grid" id="clinics-grid">
+          <!-- Filled by JS -->
+        </div>
+
+        <div id="pagination" class="pagination">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -73,19 +99,12 @@
           <a href="/" class="site-logo site-logo--inverse" aria-label="ClearSlot home">
             <span class="site-logo__mark" aria-hidden="true">
               <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="logo-grad-phf" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#1fa48e"/>
-                    <stop offset="1" stop-color="#073f34"/>
-                  </linearGradient>
-                </defs>
-                <rect width="40" height="40" rx="10" fill="url(#logo-grad-phf)"/>
+                <defs><linearGradient id="lg-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa48e"/><stop offset="1" stop-color="#073f34"/></linearGradient></defs>
+                <rect width="40" height="40" rx="10" fill="url(#lg-f)"/>
                 <circle cx="12" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
                 <circle cx="20" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
                 <circle cx="28" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
-                <path d="M7 26 L13 26 L17 18 L23 31 L27 22 L33 22"
-                      stroke="#fff" stroke-width="3"
-                      stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <path d="M7 26 L13 26 L17 18 L23 31 L27 22 L33 22" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
               </svg>
             </span>
             <span class="site-logo__word">ClearSlot</span>
@@ -108,9 +127,7 @@
         </div>
         <div>
           <h3 class="site-footer__heading">About</h3>
-          <p class="site-footer__disclaimer">
-            Fictional demo project. All clinics, doctors, and patients are invented.
-          </p>
+          <p class="site-footer__disclaimer">Fictional demo project. All clinics, doctors, and patients are invented.</p>
         </div>
       </div>
       <div class="site-footer__bottom">
@@ -120,5 +137,6 @@
   </footer>
 
   <script type="module" src="/js/app.js"></script>
+  <script type="module" src="/js/clinics.js"></script>
 </body>
 </html>
