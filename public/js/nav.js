@@ -55,9 +55,10 @@ async function updateAuthActions() {
   const user = await getCurrentUser({ force: true });
   container.innerHTML = '';
 
-  // Create the install button (hidden by default, shown by pwa.js)
+  // Create the install button (hidden until the prompt is captured)
   const installBtn = document.createElement('button');
   installBtn.id = 'install-app-btn';
+  installBtn.type = 'button';
   installBtn.className = 'btn btn--ghost btn--sm hidden';
   installBtn.textContent = 'Install App';
 
@@ -73,32 +74,37 @@ async function updateAuthActions() {
     register.textContent = 'Create account';
 
     container.append(installBtn, signIn, register);
-    return;
+  } else {
+    const greeting = document.createElement('span');
+    greeting.className = 'site-nav__user';
+    greeting.textContent = `Hi, ${firstName(user.fullName)}`;
+
+    const dashHref = user.role === 'clinic_admin' ? '/admin/dashboard.html' : '/dashboard.html';
+    const dashLabel = user.role === 'clinic_admin' ? 'Admin' : 'Dashboard';
+    const dash = document.createElement('a');
+    dash.href = dashHref;
+    dash.className = 'btn btn--secondary btn--sm';
+    dash.textContent = dashLabel;
+
+    const logoutBtn = document.createElement('button');
+    logoutBtn.type = 'button';
+    logoutBtn.className = 'btn btn--ghost btn--sm';
+    logoutBtn.textContent = 'Log out';
+    logoutBtn.addEventListener('click', async () => {
+      logoutBtn.disabled = true;
+      await logout();
+      invalidateUserCache();
+      redirectTo('/');
+    });
+
+    container.append(installBtn, greeting, dash, logoutBtn);
   }
 
-  const greeting = document.createElement('span');
-  greeting.className = 'site-nav__user';
-  greeting.textContent = `Hi, ${firstName(user.fullName)}`;
-
-  const dashHref = user.role === 'clinic_admin' ? '/admin/dashboard.html' : '/dashboard.html';
-  const dashLabel = user.role === 'clinic_admin' ? 'Admin' : 'Dashboard';
-  const dash = document.createElement('a');
-  dash.href = dashHref;
-  dash.className = 'btn btn--secondary btn--sm';
-  dash.textContent = dashLabel;
-
-  const logoutBtn = document.createElement('button');
-  logoutBtn.type = 'button';
-  logoutBtn.className = 'btn btn--ghost btn--sm';
-  logoutBtn.textContent = 'Log out';
-  logoutBtn.addEventListener('click', async () => {
-    logoutBtn.disabled = true;
-    await logout();
-    invalidateUserCache();
-    redirectTo('/');
-  });
-
-  container.append(installBtn, greeting, dash, logoutBtn);
+  // The install prompt may already be stored (fired before this ran).
+  // Ask pwa.js to show the button if the prompt is available.
+  if (typeof window.tryShowInstallButton === 'function') {
+    window.tryShowInstallButton();
+  }
 }
 
 function firstName(fullName) {
