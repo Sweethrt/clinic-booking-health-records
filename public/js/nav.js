@@ -1,7 +1,7 @@
 // nav.js — initialize the site header.
-//   1. Wire the mobile menu toggle (aria-expanded + is-open class + Escape).
+//   1. Wire the mobile menu toggle.
 //   2. Mark the current page's nav link with aria-current.
-//   3. If a session exists, replace the auth actions with Dashboard/Admin + Logout.
+//   3. Auth actions + PWA Install button.
 
 import { getCurrentUser, logout, redirectTo, invalidateUserCache } from '/js/auth.js';
 
@@ -31,7 +31,6 @@ export function initNav() {
   markActive();
   updateAuthActions();
 
-  // Expose a re-render hook used by profile.js after a save.
   window.refreshNavAuth = updateAuthActions;
 }
 
@@ -56,6 +55,12 @@ async function updateAuthActions() {
   const user = await getCurrentUser({ force: true });
   container.innerHTML = '';
 
+  // Create the install button (hidden by default, shown by pwa.js)
+  const installBtn = document.createElement('button');
+  installBtn.id = 'install-app-btn';
+  installBtn.className = 'btn btn--ghost btn--sm hidden';
+  installBtn.textContent = 'Install App';
+
   if (!user) {
     const signIn = document.createElement('a');
     signIn.href = '/login.html';
@@ -67,7 +72,7 @@ async function updateAuthActions() {
     register.className = 'btn btn--primary btn--sm';
     register.textContent = 'Create account';
 
-    container.append(signIn, register);
+    container.append(installBtn, signIn, register);
     return;
   }
 
@@ -93,7 +98,7 @@ async function updateAuthActions() {
     redirectTo('/');
   });
 
-  container.append(greeting, dash, logoutBtn);
+  container.append(installBtn, greeting, dash, logoutBtn);
 }
 
 function firstName(fullName) {

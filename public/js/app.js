@@ -1,12 +1,6 @@
 // app.js — boot script loaded on every page.
-// Responsibilities:
-//   1. Initialize navigation.
-//   2. Set footer year.
-//   3. Show/hide the offline banner based on network state.
-//   4. Inject and wire the scroll-progress bar and back-to-top button.
-//   5. Run scroll reveal + counters (progressive enhancement).
-//   6. Load the featured clinics preview on the homepage (if present).
 
+import './pwa.js'; // Register Service Worker and handle install prompt
 import { initNav } from '/js/nav.js';
 import {
   initScrollReveal,
@@ -36,7 +30,6 @@ async function initFeaturedClinics() {
   const grid = document.getElementById('featured-clinics');
   if (!grid) return;
 
-  // Show 3 skeleton placeholders while loading.
   grid.innerHTML = Array.from({ length: 3 }).map(() =>
     '<div class="clinic-card clinic-card--skeleton" aria-hidden="true">' +
     '<div class="clinic-card__media"><span class="clinic-card__monogram"></span></div>' +
@@ -79,7 +72,6 @@ async function initFeaturedClinics() {
       </a>
     `).join('');
 
-    // Newly injected elements need observation by the reveal observer.
     initScrollReveal();
   } catch (_) {
     grid.innerHTML = '<p class="text-muted" style="grid-column: 1 / -1; padding: var(--sp-6); text-align:center;">Could not load featured clinics right now.</p>';
@@ -87,12 +79,7 @@ async function initFeaturedClinics() {
 }
 
 function initials(name) {
-  return (name || '')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0].toUpperCase())
-    .join('');
+  return (name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 }
 
 function escapeHtml(s) {
