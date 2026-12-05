@@ -7,7 +7,6 @@
   position: sticky;
   top: 0;
   z-index: var(--z-header);
-  /* Replaced backdrop-filter with a solid, highly-opaque background to prevent fixed-child layout bugs */
   background: rgba(251, 253, 251, 0.98);
   border-bottom: 1px solid transparent;
   height: var(--header-height);
@@ -386,18 +385,19 @@
   position: relative;
   overflow: hidden;
 }
+
+/* Replaced the grid pattern with a smooth, blurred radial glow */
 .hero::after {
   content: "";
   position: absolute;
   inset: 0;
-  background-image:
-    linear-gradient(rgba(15, 26, 23, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(15, 26, 23, 0.025) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse at 30% 20%, black 30%, transparent 75%);
-  -webkit-mask-image: radial-gradient(ellipse at 30% 20%, black 30%, transparent 75%);
+  background: 
+    radial-gradient(ellipse at 80% 20%, rgba(31, 164, 142, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 10% 80%, rgba(46, 126, 171, 0.05) 0%, transparent 50%);
   pointer-events: none;
+  z-index: 0;
 }
+
 @media (min-width: 768px) {
   .hero { padding-block: var(--sp-20); }
 }
