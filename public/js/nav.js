@@ -3,7 +3,7 @@
 //   2. Mark the current page's nav link with aria-current.
 //   3. If a session exists, replace the auth actions with Dashboard/Admin + Logout.
 
-import { getCurrentUser, logout, redirectTo } from '/js/auth.js';
+import { getCurrentUser, logout, redirectTo, invalidateUserCache } from '/js/auth.js';
 
 export function initNav() {
   const toggle = document.getElementById('nav-toggle');
@@ -14,8 +14,6 @@ export function initNav() {
       toggle.setAttribute('aria-expanded', String(!expanded));
       toggle.setAttribute('aria-label', expanded ? 'Open menu' : 'Close menu');
       nav.classList.toggle('is-open', !expanded);
-      
-      // Lock body scroll when menu is open
       document.body.classList.toggle('nav-open', !expanded);
     });
 
@@ -32,6 +30,9 @@ export function initNav() {
 
   markActive();
   updateAuthActions();
+
+  // Expose a re-render hook used by profile.js after a save.
+  window.refreshNavAuth = updateAuthActions;
 }
 
 function markActive() {
@@ -52,7 +53,7 @@ async function updateAuthActions() {
   const container = document.querySelector('[data-nav-auth]');
   if (!container) return;
 
-  const user = await getCurrentUser();
+  const user = await getCurrentUser({ force: true });
   container.innerHTML = '';
 
   if (!user) {
@@ -88,6 +89,7 @@ async function updateAuthActions() {
   logoutBtn.addEventListener('click', async () => {
     logoutBtn.disabled = true;
     await logout();
+    invalidateUserCache();
     redirectTo('/');
   });
 
