@@ -7,8 +7,8 @@
   <title>Find a Clinic — ClearSlot</title>
   <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
   <link rel="apple-touch-icon" href="/icons/logo-mark.svg" />
-  <link rel="stylesheet" href="/css/app.css" />
   <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/css/app.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -47,12 +47,17 @@
   </div>
 
   <main id="main">
-    <!-- Header Section -->
-    <section class="section section--compact" style="background: var(--bg-subtle); border-bottom: 1px solid var(--border-default);">
+    <!-- Hero Section -->
+    <section class="directory-hero">
       <div class="container">
-        <h1 class="section-title" style="margin-bottom: var(--sp-4);">Find a clinic</h1>
-        
-        <!-- Filter Bar -->
+        <h1 class="reveal">Find a clinic</h1>
+        <p class="reveal" style="transition-delay: 100ms;">Search by name, area, or specialty to find the right care for you.</p>
+      </div>
+    </section>
+
+    <!-- Sticky Filter Bar -->
+    <div class="sticky-filters-wrapper">
+      <div class="container">
         <form id="filter-form" class="directory-filters">
           <div class="directory-filters__search">
             <label for="q" class="visually-hidden">Search clinics</label>
@@ -73,7 +78,7 @@
           <button type="submit" class="btn btn--primary">Search</button>
         </form>
       </div>
-    </section>
+    </div>
 
     <!-- Results Section -->
     <section class="section">

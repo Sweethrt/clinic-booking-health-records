@@ -28,9 +28,9 @@ app.use(helmet({
       defaultSrc:    ["'self'"],
       scriptSrc:     ["'self'"],
       styleSrc:      ["'self'", "'unsafe-inline'"],
-      // ALLOW UNSPLASH IMAGES HERE
+      // ALLOW UNSPLASH IMAGES in img-src AND connect-src
       imgSrc:        ["'self'", 'data:', 'https://images.unsplash.com'],
-      connectSrc:    ["'self'"],
+      connectSrc:    ["'self'", 'https://images.unsplash.com'],
       fontSrc:       ["'self'"],
       objectSrc:     ["'none'"],
       mediaSrc:      ["'none'"],

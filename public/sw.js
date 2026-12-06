@@ -1,7 +1,7 @@
 // sw.js — ClearSlot Service Worker
 // Caches static assets and public data only. NEVER caches private user data.
 
-const CACHE_NAME = 'clearslot-v6';
+const CACHE_NAME = 'clearslot-v8';
 
 // Assets to precache immediately on install
 const PRECACHE_ASSETS = [
@@ -69,8 +69,11 @@ self.addEventListener('fetch', (event) => {
   // Skip non-GET requests (POST, PATCH, etc.) — let them hit the network.
   if (event.request.method !== 'GET') return;
 
+  // Skip external images (Unsplash). Let the browser handle them directly.
+  // This avoids CORS/opaque response errors in the service worker.
+  if (url.hostname === 'images.unsplash.com') return;
+
   // A. PRIVATE APIs: Never cache. Let the browser fail naturally when offline.
-  // This ensures private patient data is never saved to disk.
   if (
     url.pathname.startsWith('/api/auth/') ||
     url.pathname.startsWith('/api/patients/') ||
@@ -83,18 +86,33 @@ self.addEventListener('fetch', (event) => {
 
   // B. PUBLIC APIs: Stale-While-Revalidate (fast reads, background updates).
   if (url.pathname.startsWith('/api/clinics') || url.pathname.startsWith('/api/doctors')) {
-    event.respondWith(staleWhileRevalidate(event.request));
+    event.respondWith(
+      staleWhileRevalidate(event.request).catch(() => {
+        return new Response(JSON.stringify({ status: 'error', message: 'Offline' }), {
+          status: 503,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      })
+    );
     return;
   }
 
   // C. NAVIGATION (HTML Pages): Network First, fallback to offline.html.
   if (event.request.mode === 'navigate') {
-    event.respondWith(networkFirst(event.request, '/offline.html'));
+    event.respondWith(
+      networkFirst(event.request, '/offline.html').catch(() => {
+        return caches.match('/offline.html').then((res) => res || new Response('Offline', { status: 503 }));
+      })
+    );
     return;
   }
 
   // D. STATIC ASSETS (CSS, JS, Images): Stale-While-Revalidate.
-  event.respondWith(staleWhileRevalidate(event.request));
+  event.respondWith(
+    staleWhileRevalidate(event.request).catch(() => {
+      return new Response('Offline', { status: 503 });
+    })
+  );
 });
 
 // --- Helper Strategies ---
@@ -103,7 +121,6 @@ async function networkFirst(request, fallbackUrl) {
   try {
     const networkRes = await fetch(request);
     const cache = await caches.open(CACHE_NAME);
-    // Cache the successful response for future offline use
     cache.put(request, networkRes.clone());
     return networkRes;
   } catch (err) {
@@ -119,14 +136,11 @@ async function staleWhileRevalidate(request) {
   const cached = await cache.match(request);
   
   const fetchPromise = fetch(request).then((networkRes) => {
-    // Update cache in the background
     cache.put(request, networkRes.clone());
     return networkRes;
   }).catch(() => {
-    // Ignore network errors here, we'll fallback to cache below
-    return null;
+    return cached; // Fallback to cache on network failure
   });
 
-  // Return cached response immediately, or wait for network if not cached
   return cached || fetchPromise;
 }

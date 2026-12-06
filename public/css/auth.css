@@ -271,3 +271,97 @@
 .skeleton--line { height: 14px; margin-bottom: var(--sp-3); }
 .skeleton--line.is-short { width: 40%; }
 .skeleton--avatar { width: 96px; height: 96px; border-radius: 50%; margin: 0 auto var(--sp-4); }
+
+/* =========================================================
+   PREMIUM SPLIT-SCREEN AUTH LAYOUT
+   ========================================================= */
+.auth-split {
+  display: grid;
+  min-height: calc(100vh - var(--header-height));
+  grid-template-columns: 1fr;
+}
+@media (min-width: 900px) {
+  .auth-split {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Left side - Form */
+.auth-split__form-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-8) var(--sp-4);
+  background: var(--bg-surface);
+}
+.auth-split__form-inner {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* Right side - Visual */
+.auth-split__visual-side {
+  display: none;
+  position: relative;
+  overflow: hidden;
+  background: var(--color-teal-900);
+}
+@media (min-width: 900px) {
+  .auth-split__visual-side {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: var(--sp-12);
+  }
+}
+
+.auth-split__visual-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.4;
+  animation: ken-burns 25s ease-in-out infinite alternate;
+}
+
+.auth-split__visual-content {
+  position: relative;
+  z-index: 2;
+  color: var(--color-white);
+  max-width: 480px;
+}
+.auth-split__visual-content h2 {
+  color: var(--color-white);
+  font-size: var(--fs-4xl);
+  line-height: var(--lh-tight);
+  margin-bottom: var(--sp-4);
+  letter-spacing: var(--tracking-tight);
+}
+.auth-split__visual-content p {
+  color: rgba(255,255,255,0.85);
+  font-size: var(--fs-lg);
+}
+
+/* Form Styles inside Split */
+.auth-title {
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-tight);
+  margin-bottom: var(--sp-2);
+}
+.auth-subtitle {
+  font-size: var(--fs-sm);
+  color: var(--fg-muted);
+  margin-bottom: var(--sp-6);
+}
+.auth-footer {
+  margin-top: var(--sp-6);
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--fg-muted);
+}
+.auth-footer a {
+  color: var(--fg-brand);
+  font-weight: var(--fw-semibold);
+}

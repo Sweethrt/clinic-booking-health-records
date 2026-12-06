@@ -1481,3 +1481,42 @@
   border-radius: var(--radius-lg);
   animation: skeleton-pulse 1.4s infinite;
 }
+
+/* =========================================================
+   DIRECTORY HERO & STICKY FILTERS
+   ========================================================= */
+.directory-hero {
+  background: var(--gradient-mesh);
+  border-bottom: 1px solid var(--border-default);
+  padding-block: var(--sp-10) var(--sp-8);
+  text-align: center;
+}
+.directory-hero h1 {
+  font-size: var(--fs-4xl);
+  margin-bottom: var(--sp-2);
+}
+.directory-hero p {
+  color: var(--fg-muted);
+  max-width: 60ch;
+  margin: 0 auto;
+}
+
+.sticky-filters-wrapper {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 40;
+  background: var(--bg-page);
+  padding-block: var(--sp-4);
+  box-shadow: 0 4px 20px rgba(15, 26, 23, 0.03);
+}
+
+.directory-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  background: var(--bg-surface);
+  padding: var(--sp-3);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-default);
+}

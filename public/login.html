@@ -7,8 +7,8 @@
   <title>Sign in — ClearSlot</title>
   <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
   <link rel="apple-touch-icon" href="/icons/logo-mark.svg" />
-  <link rel="stylesheet" href="/css/app.css" />
   <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/css/app.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -41,50 +41,49 @@
     </div>
   </header>
 
-  <div class="offline-banner" id="offline-banner" role="status" hidden>
-    <span class="offline-banner__dot" aria-hidden="true"></span>
-    You are offline. You can browse cached clinics, but signing in and booking require a connection.
-  </div>
+  <main id="main" class="auth-split">
+    <!-- Left Side: Form -->
+    <div class="auth-split__form-side">
+      <div class="auth-split__form-inner">
+        <h1 class="auth-title">Welcome back</h1>
+        <p class="auth-subtitle">Sign in to book and manage your clinic appointments.</p>
 
-  <main id="main" class="auth-page">
-    <div class="auth-card">
-      <h1 class="auth-card__title">Welcome back</h1>
-      <p class="auth-card__subtitle">Sign in to book and manage your clinic appointments.</p>
+        <div class="auth-error" id="auth-error" role="alert"></div>
 
-      <div class="auth-error" id="auth-error" role="alert"></div>
-
-      <form id="login-form" novalidate>
-        <div class="form-group">
-          <label for="email" class="form-label">Email</label>
-          <input id="email" name="email" type="email" class="form-control"
-                 autocomplete="email" autofocus required />
-        </div>
-
-        <div class="form-group">
-          <label for="password" class="form-label">Password</label>
-          <div class="password-field">
-            <input id="password" name="password" type="password" class="form-control"
-                   autocomplete="current-password" required />
-            <button type="button" class="password-toggle" data-target="password"
-                    aria-label="Show password" aria-pressed="false">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"
-                      stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
-              </svg>
-            </button>
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label for="email" class="form-label">Email</label>
+            <input id="email" name="email" type="email" class="form-control" autocomplete="email" autofocus required />
           </div>
-        </div>
 
-        <button type="submit" class="btn btn--primary btn--block btn--lg" id="submit-btn">
-          Sign in
-        </button>
-      </form>
+          <div class="form-group">
+            <label for="password" class="form-label">Password</label>
+            <div class="password-field">
+              <input id="password" name="password" type="password" class="form-control" autocomplete="current-password" required />
+              <button type="button" class="password-toggle" data-target="password" aria-label="Show password" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg>
+              </button>
+            </div>
+          </div>
 
-      <p class="auth-card__footer">
-        Don't have an account?
-        <a href="/register.html">Create one</a>
-      </p>
+          <button type="submit" class="btn btn--primary btn--block btn--lg" id="submit-btn">
+            Sign in
+          </button>
+        </form>
+
+        <p class="auth-footer">
+          Don't have an account? <a href="/register.html">Create one</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- Right Side: Visual -->
+    <div class="auth-split__visual-side">
+      <img src="https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&q=80&w=1000" alt="Medical staff" class="auth-split__visual-img" />
+      <div class="auth-split__visual-content reveal">
+        <h2>Your health, on your schedule.</h2>
+        <p>Access your appointments, reschedule with ease, and manage your clinic visits from one secure dashboard.</p>
+      </div>
     </div>
   </main>
 
