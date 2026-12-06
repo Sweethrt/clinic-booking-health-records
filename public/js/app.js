@@ -9,6 +9,8 @@ import {
   initBackToTop,
   initStickyHeader,
   injectChrome,
+  initHeroAnimations,
+  initTypewriter,
 } from '/js/animations.js';
 
 function initOfflineBanner() {
@@ -99,6 +101,8 @@ function init() {
   initScrollReveal();
   initCounters();
   initFeaturedClinics();
+  initHeroAnimations();
+  initTypewriter();
 }
 
 if (document.readyState === 'loading') {

@@ -47,3 +47,113 @@
   .offline-banner__dot { animation: none !important; }
   .btn--primary::before { display: none; }
 }
+
+/* =========================================================
+   HERO IMAGE & PARALLAX
+   ========================================================= */
+.hero__image-wrapper {
+  position: relative;
+  border-radius: var(--radius-2xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-xl);
+  width: 100%;
+  max-width: 500px;
+  aspect-ratio: 4/3;
+  margin-left: auto;
+  transform-style: preserve-3d;
+}
+
+.hero__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Ken Burns slow zoom animation */
+  animation: ken-burns 20s ease-in-out infinite alternate;
+}
+
+.hero__img-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(7, 63, 52, 0.6), transparent);
+  pointer-events: none;
+}
+
+@keyframes ken-burns {
+  0% { transform: scale(1) translate(0, 0); }
+  100% { transform: scale(1.15) translate(-2%, -1%); }
+}
+
+/* Overlay Card positioning */
+.hero__card--overlay {
+  position: absolute;
+  bottom: -20px;
+  left: -30px;
+  width: 280px;
+  z-index: 2;
+}
+@media (max-width: 900px) {
+  .hero__card--overlay {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    margin: 20px auto 0;
+    width: 100%;
+    max-width: 320px;
+  }
+  .hero__image-wrapper { margin: 0 auto; }
+}
+
+/* =========================================================
+   TYPEWRITER EFFECT
+   ========================================================= */
+.typewriter-cursor {
+  display: inline-block;
+  width: 3px;
+  height: 1em;
+  background-color: var(--color-teal-500);
+  margin-left: 4px;
+  vertical-align: text-bottom;
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* =========================================================
+   3D TILT ON CARDS
+   ========================================================= */
+.tilt-card {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+  transform-style: preserve-3d;
+}
+.tilt-card:hover {
+  box-shadow: 0 20px 40px rgba(15, 26, 23, 0.15);
+  z-index: 10;
+}
+
+/* Floating Orbs Background */
+.floating-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  z-index: -1;
+  opacity: 0.4;
+  animation: float-orb 15s infinite ease-in-out alternate;
+}
+.orb-1 {
+  width: 400px; height: 400px;
+  background: var(--color-teal-300);
+  top: -100px; right: -100px;
+}
+.orb-2 {
+  width: 300px; height: 300px;
+  background: var(--color-blue-200);
+  bottom: -50px; left: -100px;
+  animation-delay: -5s;
+}
+
+@keyframes float-orb {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(30px, 50px) scale(1.1); }
+}
