@@ -1,13 +1,9 @@
 // services/dashboardService.js
 // Assembles the entire patient dashboard payload in one call.
-//
-// Design goals:
-//   • One round-trip for a mobile client on a slow connection
-//   • Zero client-side timezone math (all display strings are pre-formatted WAT)
-//   • Zero caching (patient-specific — the app-wide no-store header applies)
 
 const User = require('../models/User');
 const Appointment = require('../models/Appointment');
+const Review = require('../models/Review');
 const ApiError = require('../utils/apiError');
 const { getWatGreeting, todayWATDateString } = require('../utils/timeUtils');
 const { enrich } = require('./bookingService');
@@ -26,14 +22,17 @@ async function getDashboard(userId) {
   const base = { patient: user._id };
 
   // Run independent queries in parallel.
+  // The order of variables here MUST match the order in Promise.all below.
   const [
     upcomingAppts,
     completedAppts,
     cancelledAppts,
+    myReviews,
     upcomingCount,
     completedCount,
     cancelledCount,
   ] = await Promise.all([
+    // 1. Upcoming
     Appointment.find({ ...base, status: 'confirmed', startAt: { $gt: now } })
       .populate('doctor', 'fullName specialty')
       .populate('clinic', 'name area city address phone')
@@ -41,6 +40,7 @@ async function getDashboard(userId) {
       .limit(UPCOMING_LIMIT)
       .lean(),
 
+    // 2. Completed
     Appointment.find({ ...base, status: 'completed' })
       .populate('doctor', 'fullName specialty')
       .populate('clinic', 'name area city address')
@@ -48,6 +48,7 @@ async function getDashboard(userId) {
       .limit(HISTORY_LIMIT)
       .lean(),
 
+    // 3. Cancelled
     Appointment.find({ ...base, status: 'cancelled' })
       .populate('doctor', 'fullName specialty')
       .populate('clinic', 'name area city address')
@@ -55,8 +56,16 @@ async function getDashboard(userId) {
       .limit(HISTORY_LIMIT)
       .lean(),
 
+    // 4. My Reviews
+    Review.find({ patient: user._id }).select('appointment').lean(),
+
+    // 5. Upcoming Count
     Appointment.countDocuments({ ...base, status: 'confirmed', startAt: { $gt: now } }),
+    
+    // 6. Completed Count
     Appointment.countDocuments({ ...base, status: 'completed' }),
+    
+    // 7. Cancelled Count
     Appointment.countDocuments({ ...base, status: 'cancelled' }),
   ]);
 
@@ -65,7 +74,6 @@ async function getDashboard(userId) {
   const cancelled = cancelledAppts.map((a) => enrich(a, now));
 
   // History = completed + cancelled, interleaved by startAt descending.
-  // Do this in memory (both lists are already sorted by startAt desc).
   const recentHistory = [...completed, ...cancelled]
     .sort((a, b) => new Date(b.startAt).getTime() - new Date(a.startAt).getTime())
     .slice(0, HISTORY_LIMIT);
@@ -87,6 +95,7 @@ async function getDashboard(userId) {
     nextAppointment: upcoming[0] || null,
     upcoming,
     recentHistory,
+    reviewedAppointmentIds: myReviews.map(r => r.appointment.toString()),
     counts: {
       upcoming: upcomingCount,
       completed: completedCount,

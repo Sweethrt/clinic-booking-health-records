@@ -61,20 +61,28 @@ function render(clinic) {
 
   // Doctors
   if (!clinic.doctors || clinic.doctors.length === 0) {
-    els.doctors.innerHTML = `<p class="text-muted">No doctors listed at this clinic yet.</p>`;
+    els.doctors.innerHTML = `
+      <div class="empty-state" style="grid-column: 1 / -1; padding: var(--sp-8) var(--sp-4); border: none;">
+        <div class="empty-state__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <h3 class="empty-state__title">No doctors listed</h3>
+        <p class="empty-state__text">This clinic hasn't added any doctors to the directory yet.</p>
+      </div>
+    `;
   } else {
     els.doctors.innerHTML = clinic.doctors.map(d => `
       <a class="doctor-card reveal" href="/doctor.html?id=${d._id}">
         <div class="doctor-card__avatar">${getInitials(d.fullName)}</div>
         <div class="doctor-card__info">
           <h3 class="doctor-card__name">
-  ${escapeHtml(d.fullName)}
-  <span class="verified-badge" title="Verified Doctor" style="display: ${d.isVerified ? "inline-flex" : "none"};">
-    <svg viewBox="0 0 24 24" fill="currentColor">
-      <path fill-rule="evenodd" clip-rule="evenodd" d="M8.603 3.799A4.49 4.49 0 0112 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 013.498 1.307 4.491 4.491 0 011.307 3.497A4.49 4.49 0 0121.75 12a4.49 4.49 0 01-1.549 3.397 4.491 4.491 0 01-1.307 3.497 4.491 4.491 0 01-3.497 1.307A4.49 4.49 0 0112 21.75a4.49 4.49 0 01-3.397-1.549 4.49 4.49 0 01-3.498-1.306 4.491 4.491 0 01-1.307-3.498A4.49 4.49 0 012.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 011.307-3.497 4.49 4.49 0 013.497-1.307zm7.007 6.387a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" />
-    </svg>
-  </span>
-</h3>
+            ${escapeHtml(d.fullName)}
+            <span class="verified-badge" title="Verified Doctor" style="display: ${d.isVerified ? "inline-flex" : "none"};">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M8.603 3.799A4.49 4.49 0 0112 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 013.498 1.307 4.491 4.491 0 011.307 3.497A4.49 4.49 0 0121.75 12a4.49 4.49 0 01-1.549 3.397 4.491 4.491 0 01-1.307 3.497 4.491 4.491 0 01-3.497 1.307A4.49 4.49 0 0112 21.75a4.49 4.49 0 01-3.397-1.549 4.49 4.49 0 01-3.498-1.306 4.491 4.491 0 01-1.307-3.498A4.49 4.49 0 012.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 011.307-3.497 4.49 4.49 0 013.497-1.307zm7.007 6.387a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" />
+              </svg>
+            </span>
+          </h3>
           <span class="badge badge--info">${escapeHtml(d.specialty)}</span>
           <p class="doctor-card__bio">${escapeHtml(d.bio || '')}</p>
         </div>
@@ -88,7 +96,7 @@ function render(clinic) {
   // Swap visibility
   els.heroLoading.classList.add('hidden');
   els.heroContent.classList.remove('hidden');
-  heroContent.classList.add('fade-in');
+  els.heroContent.classList.add('fade-in');
 
   initScrollReveal();
 }
@@ -102,6 +110,3 @@ function escapeHtml(s) {
 }
 
 init();
-
-
-

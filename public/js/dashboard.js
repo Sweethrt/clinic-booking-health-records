@@ -1,4 +1,4 @@
-// dashboard.js — Patient dashboard. Includes admin notes (Epic 6).
+// dashboard.js — Patient dashboard. Includes admin notes and reviews.
 
 import { requireRole } from '/js/auth.js';
 import { api, ApiError } from '/js/api.js';
@@ -36,6 +36,7 @@ const els = {
 };
 
 let rescheduleModalEl = null;
+let reviewModalEl = null;
 
 async function init() {
   const user = await requireRole('patient');
@@ -49,7 +50,7 @@ async function init() {
     renderAllTabs(dashboard);
     els.loading.classList.add('hidden');
     els.content.classList.remove('hidden');
-  content.classList.add('fade-in');
+    els.content.classList.add('fade-in');
     attachEventListeners();
   } catch {
     els.loading.innerHTML = `<div class="container section text-center"><h2 class="text-danger">Could not load dashboard</h2><p>Please refresh the page or try again later.</p></div>`;
@@ -73,7 +74,6 @@ function renderNextAppointment(appt) {
   else if (cd.isTomorrow) { els.nextCountdown.textContent = '1'; els.nextCountdownLabel.textContent = 'Day away'; }
   else { els.nextCountdown.textContent = cd.daysUntil; els.nextCountdownLabel.textContent = cd.daysUntil === 1 ? 'Day away' : 'Days away'; }
   els.nextContainer.classList.remove('hidden');
-  nextContainer.classList.add('fade-in');
   document.getElementById('next-reschedule-btn').onclick = () => openRescheduleModal(appt);
   document.getElementById('next-cancel-btn').onclick = () => handleCancel(appt);
 }
@@ -108,11 +108,7 @@ function renderAdminNotesBlock(appt) {
 
 function renderList(container, appointments, type) {
   if (appointments.length === 0) {
-    let icon = '';
-    let title = '';
-    let text = '';
-    let action = '';
-
+    let icon = '', title = '', text = '', action = '';
     if (type === 'upcoming') {
       icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M16 16h-6v-4l3 2 3-2v4z"/></svg>';
       title = 'No upcoming visits';
@@ -127,14 +123,7 @@ function renderList(container, appointments, type) {
       title = 'No cancelled visits';
       text = "You don't have any cancelled appointments. That's a good thing!";
     }
-
-    container.innerHTML = `
-      <div class="empty-state">
-        <div class="empty-state__icon">${icon}</div>
-        <h3 class="empty-state__title">${title}</h3>
-        <p class="empty-state__text">${text}</p>
-        ${action}
-      </div>`;
+    container.innerHTML = `<div class="empty-state"><div class="empty-state__icon">${icon}</div><h3 class="empty-state__title">${title}</h3><p class="empty-state__text">${text}</p>${action}</div>`;
     return;
   }
 
@@ -142,16 +131,21 @@ function renderList(container, appointments, type) {
     const d = new Date(appt.startAt);
     const month = d.toLocaleDateString('en-NG', { month: 'short' });
     const day = d.getDate();
+    
     let actions = '';
     if (type === 'upcoming') {
       actions = `
         <button class="btn btn--secondary btn--sm" data-reschedule="${appt._id}">Reschedule</button>
         <button class="btn btn--ghost btn--sm" data-cancel="${appt._id}">Cancel</button>`;
     } else if (type === 'completed') {
-      actions = `<a href="/clinic-details.html?id=${appt.clinic._id}" class="btn btn--secondary btn--sm">Book again</a>`;
+      const hasReviewed = state.data.reviewedAppointmentIds.includes(appt._id);
+      actions = `
+        ${!hasReviewed ? `<button class="btn btn--primary btn--sm" data-review="${appt._id}">Leave Review</button>` : `<span class="text-xs text-muted">Reviewed</span>`}
+        <a href="/clinic-details.html?id=${appt.clinic._id}" class="btn btn--secondary btn--sm">Book again</a>`;
     } else if (type === 'cancelled') {
       actions = `<a href="/clinic-details.html?id=${appt.clinic._id}" class="btn btn--secondary btn--sm">Rebook</a>`;
     }
+
     return `
       <div class="appointment-row">
         <div class="appointment-row__main">
@@ -177,8 +171,14 @@ function renderList(container, appointments, type) {
     container.querySelectorAll('[data-reschedule]').forEach(btn => {
       btn.onclick = () => { const a = appointments.find(x => x._id === btn.dataset.reschedule); if (a) openRescheduleModal(a); };
     });
+  } else if (type === 'completed') {
+    container.querySelectorAll('[data-review]').forEach(btn => {
+      btn.onclick = () => { const a = appointments.find(x => x._id === btn.dataset.review); if (a) openReviewModal(a); };
+    });
   }
 }
+
+// ... [Keep handleCancel and openRescheduleModal functions identical] ...
 
 async function handleCancel(appt) {
   const ok = await confirmDialog({ title: 'Cancel appointment?', body: `Are you sure you want to cancel your appointment with ${appt.doctor.fullName} on ${appt.displayDate}?`, confirmLabel: 'Yes, cancel', danger: true });
@@ -294,6 +294,101 @@ async function handleRescheduleSubmit() {
   }
 }
 
+// ==========================================
+// REVIEWS MODAL
+// ==========================================
+
+function openReviewModal(appt) {
+  if (!reviewModalEl) {
+    reviewModalEl = document.createElement('div');
+    reviewModalEl.className = 'modal-backdrop';
+    document.body.appendChild(reviewModalEl);
+    reviewModalEl.addEventListener('click', e => { if (e.target === reviewModalEl) closeReviewModal(); });
+  }
+
+  reviewModalEl.innerHTML = `
+    <div class="modal" style="max-width: 440px;">
+      <h2>Leave a Review</h2>
+      <p class="text-sm text-muted mb-4">How was your visit with ${escapeHtml(appt.doctor.fullName)}?</p>
+      
+      <form id="review-form">
+        <div style="display: flex; gap: 8px; justify-content: center; margin-bottom: var(--sp-5); font-size: 2.5rem; cursor: pointer;" id="star-container">
+          <span data-val="1" class="star">★</span>
+          <span data-val="2" class="star">★</span>
+          <span data-val="3" class="star">★</span>
+          <span data-val="4" class="star">★</span>
+          <span data-val="5" class="star">★</span>
+        </div>
+        <input type="hidden" name="rating" id="review-rating" value="5" required>
+        
+        <div class="form-group">
+          <label class="form-label">Your feedback</label>
+          <textarea name="text" class="form-control" rows="4" placeholder="Tell us about your experience..." required maxlength="500"></textarea>
+        </div>
+
+        <div class="modal__actions mt-4">
+          <button type="button" class="btn btn--ghost" id="review-cancel">Cancel</button>
+          <button type="submit" class="btn btn--primary" id="review-submit">Submit Review</button>
+        </div>
+      </form>
+    </div>
+  `;
+
+  // Star rating logic
+  const stars = reviewModalEl.querySelectorAll('.star');
+  const ratingInput = reviewModalEl.querySelector('#review-rating');
+  
+  function updateStars(val) {
+    stars.forEach(s => {
+      s.style.color = Number(s.dataset.val) <= val ? 'var(--color-amber-500)' : 'var(--border-default)';
+    });
+  }
+  updateStars(5); // Default to 5
+
+  stars.forEach(star => {
+    star.addEventListener('click', () => {
+      const val = Number(star.dataset.val);
+      ratingInput.value = val;
+      updateStars(val);
+    });
+  });
+
+  reviewModalEl.querySelector('#review-cancel').onclick = closeReviewModal;
+
+  reviewModalEl.querySelector('#review-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = reviewModalEl.querySelector('#review-submit');
+    btn.disabled = true; btn.classList.add('is-loading');
+
+    const formData = new FormData(e.target);
+    const payload = {
+      appointmentId: appt._id,
+      rating: Number(formData.get('rating')),
+      text: formData.get('text')
+    };
+
+    try {
+      await api.post('/api/reviews', payload);
+      toast.success('Thank you! Your review has been submitted for approval.');
+      closeReviewModal();
+      window.location.reload(); // Reload to update the "Reviewed" status
+    } catch (err) {
+      btn.disabled = false; btn.classList.remove('is-loading');
+      toast.error(err.message || 'Failed to submit review.');
+    }
+  };
+
+  reviewModalEl.style.display = 'grid';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeReviewModal() {
+  if (reviewModalEl) {
+    reviewModalEl.style.display = 'none';
+    document.body.style.overflow = '';
+  }
+}
+
 function attachEventListeners() {
   document.querySelectorAll('.dashboard-tab').forEach(tab => {
     tab.onclick = () => {
@@ -313,5 +408,3 @@ function getInitials(n) { return (n || '').trim().split(/\s+/).filter(Boolean).s
 function escapeHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
 init();
-
-
