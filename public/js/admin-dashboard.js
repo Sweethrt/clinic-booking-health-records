@@ -65,37 +65,78 @@ function renderStats(stats) {
 }
 
 function renderChart() {
-  const container = document.getElementById('chart-container');
-  
-  // Mock data for the demo. In v2, this would fetch from an endpoint.
-  const data = [
-    { label: 'Week 1', value: 12 },
-    { label: 'Week 2', value: 19 },
-    { label: 'Week 3', value: 15 },
-    { label: 'Week 4', value: 25 }
-  ];
+  const ctx = document.getElementById('appointments-chart');
+  if (!ctx) return;
 
-  // Find the max value to calculate percentage heights
-  const max = Math.max(...data.map(d => d.value));
+  // Create a beautiful gradient for the area chart fill
+  const gradient = ctx.getContext('2d').createLinearGradient(0, 0, 0, 300);
+  gradient.addColorStop(0, 'rgba(31, 164, 142, 0.35)'); // teal-400
+  gradient.addColorStop(1, 'rgba(31, 164, 142, 0.0)');
 
-  container.innerHTML = `
-    <div style="display: flex; align-items: flex-end; justify-content: space-around; height: 200px; padding-top: var(--sp-6); border-bottom: 2px solid var(--border-default);">
-      ${data.map(d => {
-        const heightPct = (d.value / max) * 100;
-        return `
-          <div style="display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; width: 40px;">
-            <span style="font-size: var(--fs-xs); font-weight: 600; color: var(--fg-muted); margin-bottom: 4px;">${d.value}</span>
-            <div style="height: ${heightPct}%; width: 100%; background: var(--gradient-brand); border-radius: 4px 4px 0 0; transition: height 1s ease-out;"></div>
-          </div>
-        `;
-      }).join('')}
-    </div>
-    <div style="display: flex; justify-content: space-around; padding-top: var(--sp-2);">
-      ${data.map(d => `
-        <div style="width: 40px; text-align: center; font-size: var(--fs-xs); color: var(--fg-subtle);">${d.label}</span>
-      `).join('')}
-    </div>
-  `;
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      datasets: [{
+        label: 'Appointments',
+        data: [12, 19, 15, 25, 22, 30, 18], // Mock data for the demo
+        borderColor: '#0b6d5a', // teal-600
+        backgroundColor: gradient,
+        borderWidth: 3,
+        pointBackgroundColor: '#ffffff',
+        pointBorderColor: '#0b6d5a',
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        fill: true,
+        tension: 0.4 // This gives the smooth, curved line effect
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: {
+        mode: 'index',
+        intersect: false,
+      },
+      plugins: {
+        legend: { display: false }, // We don't need a legend for a single dataset
+        tooltip: {
+          backgroundColor: '#0f1a17',
+          padding: 12,
+          titleFont: { size: 14, family: 'system-ui', weight: '600' },
+          bodyFont: { size: 14, family: 'system-ui' },
+          displayColors: false,
+          callbacks: {
+            label: function(context) {
+              return context.parsed.y + ' appointments';
+            }
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: { 
+            color: 'rgba(15, 26, 23, 0.06)', 
+            drawBorder: false 
+          },
+          ticks: { 
+            color: '#6a8b83',
+            font: { size: 12 }
+          }
+        },
+        x: {
+          grid: { display: false },
+          ticks: { 
+            color: '#6a8b83',
+            font: { size: 12 }
+          }
+        }
+      }
+    }
+  });
 }
 
 init();
+

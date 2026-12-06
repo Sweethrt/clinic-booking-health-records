@@ -34,6 +34,7 @@ async function init() {
 
 async function fetchDoctors() {
   els.loading.classList.remove('hidden');
+  loading.classList.add('fade-in');
   els.table.classList.add('hidden');
 
   try {
@@ -41,6 +42,8 @@ async function fetchDoctors() {
     renderTable(data);
     els.loading.classList.add('hidden');
     els.table.classList.remove('hidden');
+    els.table.classList.add('fade-in');
+  table.classList.add('fade-in');
   } catch (err) {
     els.loading.innerHTML = `<p class="text-danger">Failed to load doctors.</p>`;
   }
@@ -174,4 +177,5 @@ function openDoctorModal(doctor = null) {
 }
 
 init();
+
 

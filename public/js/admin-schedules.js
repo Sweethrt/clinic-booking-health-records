@@ -32,6 +32,7 @@ async function init() {
       els.addBtn.disabled = true;
       els.content.classList.add('hidden');
       els.empty.classList.remove('hidden');
+  empty.classList.add('fade-in');
     }
   };
 
@@ -63,16 +64,19 @@ async function loadSchedules() {
   els.empty.classList.add('hidden');
   els.content.classList.add('hidden');
   els.loading.classList.remove('hidden');
+  loading.classList.add('fade-in');
 
   try {
     const { data } = await api.get(`/api/admin/doctors/${currentDoctorId}/schedules`);
     renderSchedules(data);
     els.loading.classList.add('hidden');
     els.content.classList.remove('hidden');
+  content.classList.add('fade-in');
   } catch (err) {
     toast.error('Failed to load schedules.');
     els.loading.classList.add('hidden');
     els.empty.classList.remove('hidden');
+  empty.classList.add('fade-in');
   }
 }
 
@@ -181,3 +185,4 @@ function openScheduleModal() {
 }
 
 init();
+

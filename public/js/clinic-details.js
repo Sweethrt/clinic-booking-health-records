@@ -88,6 +88,7 @@ function render(clinic) {
   // Swap visibility
   els.heroLoading.classList.add('hidden');
   els.heroContent.classList.remove('hidden');
+  heroContent.classList.add('fade-in');
 
   initScrollReveal();
 }
@@ -101,4 +102,5 @@ function escapeHtml(s) {
 }
 
 init();
+
 

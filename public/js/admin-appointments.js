@@ -43,6 +43,7 @@ function attachDelegatedActions() {
 
 async function fetchData() {
   els.loading.classList.remove('hidden');
+  loading.classList.add('fade-in');
   els.table.classList.add('hidden');
 
   const params = new URLSearchParams();
@@ -55,6 +56,8 @@ async function fetchData() {
     renderTable(data);
     els.loading.classList.add('hidden');
     els.table.classList.remove('hidden');
+    els.table.classList.add('fade-in');
+  table.classList.add('fade-in');
   } catch {
     els.loading.innerHTML = `<p class="text-danger">Failed to load appointments.</p>`;
   }
@@ -174,4 +177,5 @@ function openNotesModal(id, reference, existingText) {
 }
 
 init();
+
 

@@ -49,6 +49,7 @@ async function init() {
     renderAllTabs(dashboard);
     els.loading.classList.add('hidden');
     els.content.classList.remove('hidden');
+  content.classList.add('fade-in');
     attachEventListeners();
   } catch {
     els.loading.innerHTML = `<div class="container section text-center"><h2 class="text-danger">Could not load dashboard</h2><p>Please refresh the page or try again later.</p></div>`;
@@ -72,6 +73,7 @@ function renderNextAppointment(appt) {
   else if (cd.isTomorrow) { els.nextCountdown.textContent = '1'; els.nextCountdownLabel.textContent = 'Day away'; }
   else { els.nextCountdown.textContent = cd.daysUntil; els.nextCountdownLabel.textContent = cd.daysUntil === 1 ? 'Day away' : 'Days away'; }
   els.nextContainer.classList.remove('hidden');
+  nextContainer.classList.add('fade-in');
   document.getElementById('next-reschedule-btn').onclick = () => openRescheduleModal(appt);
   document.getElementById('next-cancel-btn').onclick = () => handleCancel(appt);
 }
@@ -311,4 +313,5 @@ function getInitials(n) { return (n || '').trim().split(/\s+/).filter(Boolean).s
 function escapeHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
 init();
+
 

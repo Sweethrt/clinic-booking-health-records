@@ -97,6 +97,7 @@ function renderProfile(doctor) {
 
   els.loading.classList.add('hidden');
   els.content.classList.remove('hidden');
+  content.classList.add('fade-in');
 }
 
 async function loadAvailability(doctorId) {
@@ -221,5 +222,6 @@ function escapeHtml(s) {
 }
 
 init();
+
 
 

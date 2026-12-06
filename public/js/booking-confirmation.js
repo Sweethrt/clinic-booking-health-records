@@ -37,6 +37,7 @@ async function init() {
     render(appointment);
     els.loading.classList.add('hidden');
     els.success.classList.remove('hidden');
+  success.classList.add('fade-in');
   } catch (err) {
     showErrorState();
   }
@@ -56,6 +57,8 @@ function render(appt) {
 function showErrorState() {
   els.loading.classList.add('hidden');
   els.error.classList.remove('hidden');
+  error.classList.add('fade-in');
 }
 
 init();
+
