@@ -6,6 +6,7 @@ const Doctor = require('../models/Doctor');
 const ApiError = require('../utils/apiError');
 const { generateBookingReference } = require('../utils/reference');
 const { getDoctorAvailability } = require('./scheduleService');
+const { broadcast } = require('../utils/sseManager'); // <-- NEW
 const {
   formatWATTime, formatWATFriendlyDate, computeCountdown,
 } = require('../utils/timeUtils');
@@ -23,7 +24,6 @@ async function populated(id) {
 function enrich(appt, nowUtc = new Date()) {
   const start = appt.startAt instanceof Date ? appt.startAt : new Date(appt.startAt);
   const end = appt.endAt instanceof Date ? appt.endAt : new Date(appt.endAt);
-
   const result = {
     ...appt,
     displayStart: formatWATTime(start),
@@ -31,13 +31,9 @@ function enrich(appt, nowUtc = new Date()) {
     displayDate: formatWATFriendlyDate(start),
     countdown: computeCountdown(start, nowUtc),
   };
-
-  // Epic 6: never expose the admin's internal ObjectId to the patient.
-  // authorName + updatedAt are sufficient.
   if (result.adminNotes && result.adminNotes.author) {
     delete result.adminNotes.author;
   }
-
   return result;
 }
 
@@ -45,7 +41,6 @@ async function assertSlotIsValid({ doctorId, startAt }) {
   const start = new Date(startAt);
   if (Number.isNaN(start.getTime())) throw new ApiError(422, 'startAt must be a valid ISO date.');
   if (start.getTime() <= Date.now()) throw new ApiError(422, 'Cannot book a slot in the past.');
-
   const dateStr = watDateStringFor(start);
   const availability = await getDoctorAvailability({ doctorId, fromDateStr: dateStr, days: 1 });
   const slot = availability.days[0].slots.find((s) => s.startAt === start.toISOString());
@@ -107,6 +102,10 @@ async function createBooking({ patientId, doctorId, startAt, notes }) {
     }
     throw err;
   }
+
+  // BROADCAST: Tell all connected clients this slot is taken
+  broadcast('slot_booked', { doctorId: doctor._id, startAt: s.toISOString() });
+
   return populated(created._id);
 }
 
@@ -115,6 +114,7 @@ async function reschedule({ patientId, appointmentId, newStartAt }) {
   const appt = await Appointment.findOne({ _id: appointmentId, patient: patientId, status: ACTIVE });
   if (!appt) throw new ApiError(404, 'Appointment not found or not reschedulable.');
 
+  const oldStartAt = appt.startAt;
   const { startAt: s, endAt: e } = await assertSlotIsValid({ doctorId: appt.doctor, startAt: newStartAt });
   await assertNoPatientConflict({ patientId, startAt: s, endAt: e, excludeId: appt._id });
 
@@ -132,6 +132,11 @@ async function reschedule({ patientId, appointmentId, newStartAt }) {
     if (err.code === 11000) throw new ApiError(409, 'That slot was just booked by someone else. Please choose another.');
     throw err;
   }
+
+  // BROADCAST: Old slot is open, new slot is taken
+  broadcast('slot_booked', { doctorId: appt.doctor, startAt: s.toISOString() });
+  broadcast('slot_freed', { doctorId: appt.doctor, startAt: oldStartAt.toISOString() });
+
   return populated(updated._id);
 }
 
@@ -146,6 +151,10 @@ async function cancel({ patientId, appointmentId, reason }) {
     { new: true }
   );
   if (!appt) throw new ApiError(404, 'Appointment not found or already cancelled.');
+
+  // BROADCAST: Slot is open again
+  broadcast('slot_freed', { doctorId: appt.doctor, startAt: appt.startAt.toISOString() });
+
   return populated(appt._id);
 }
 

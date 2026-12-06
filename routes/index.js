@@ -1,4 +1,3 @@
-// routes/index.js
 const express = require('express');
 const authRoutes = require('./authRoutes');
 const patientRoutes = require('./patientRoutes');
@@ -7,6 +6,7 @@ const doctorRoutes = require('./doctorRoutes');
 const appointmentRoutes = require('./appointmentRoutes');
 const dashboardRoutes = require('./dashboardRoutes');
 const adminRoutes = require('./adminRoutes');
+const eventRoutes = require('./eventRoutes');
 
 const router = express.Router();
 
@@ -17,5 +17,6 @@ router.use('/doctors', doctorRoutes);
 router.use('/appointments', appointmentRoutes);
 router.use('/dashboard', dashboardRoutes);
 router.use('/admin', adminRoutes);
+router.use('/events', eventRoutes);
 
 module.exports = router;

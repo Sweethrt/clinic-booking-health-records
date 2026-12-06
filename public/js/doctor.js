@@ -1,8 +1,8 @@
-// doctor.js — renders doctor profile and fetches 7-day availability.
-// Generates direct booking links if logged in, or login redirect links if not.
+// doctor.js — renders doctor profile and availability, with Live SSE updates.
 
 import { api } from '/js/api.js';
 import { getCurrentUser } from '/js/auth.js';
+import { toast } from '/js/toast.js';
 
 const els = {
   loading: document.getElementById('loading-doctor'),
@@ -15,9 +15,12 @@ const els = {
   availability: document.getElementById('availability-container')
 };
 
+let currentDoctorId = null;
+
 async function init() {
   const params = new URLSearchParams(window.location.search);
   const doctorId = params.get('id');
+  currentDoctorId = doctorId;
   
   if (!doctorId) {
     window.location.href = '/clinics.html';
@@ -25,19 +28,56 @@ async function init() {
   }
 
   try {
-    // 1. Fetch Doctor Data and Auth State in parallel
     const [docRes, user] = await Promise.all([
       api.get(`/api/doctors/${doctorId}`),
       getCurrentUser()
     ]);
 
     renderProfile(docRes.doctor);
-
-    // 2. Fetch Availability (passing auth state so links are generated correctly)
     await loadAvailability(doctorId, user);
+    connectSSE();
   } catch (err) {
     console.error(err);
     els.loading.innerHTML = `<h2 class="text-danger">Doctor not found.</h2><a href="/clinics.html" class="btn btn--secondary mt-4">Back to directory</a>`;
+  }
+}
+
+function connectSSE() {
+  const eventSource = new EventSource('/api/events/stream');
+
+  eventSource.addEventListener('slot_booked', (e) => {
+    const data = JSON.parse(e.data);
+    // If the event is for the doctor currently being viewed
+    if (data.doctorId === currentDoctorId) {
+      removeSlotFromUI(data.startAt);
+    }
+  });
+
+  eventSource.addEventListener('slot_freed', (e) => {
+    const data = JSON.parse(e.data);
+    if (data.doctorId === currentDoctorId) {
+      // To keep the UI clean, we just reload availability for the day.
+      // A more complex app would re-inject the specific slot.
+      refreshAvailabilitySilently();
+    }
+  });
+
+  eventSource.onerror = () => {
+    // If the connection drops, the browser will automatically try to reconnect.
+  };
+}
+
+function removeSlotFromUI(startAtStr) {
+  const btn = document.querySelector(`.slot-btn[data-startat="${startAtStr}"]`);
+  if (btn) {
+    // Visually disable and remove link
+    btn.style.opacity = '0.3';
+    btn.style.textDecoration = 'line-through';
+    btn.style.pointerEvents = 'none';
+    btn.title = "Just booked by someone else";
+    btn.innerText = "Taken";
+    
+    toast.info("Someone just booked a slot. Availability updated.");
   }
 }
 
@@ -64,13 +104,22 @@ async function loadAvailability(doctorId, user) {
   `;
 
   try {
-    // Fetch next 7 days
     const today = new Date().toISOString().split('T')[0];
     const res = await api.get(`/api/doctors/${doctorId}/availability?from=${today}&days=7`);
     renderAvailability(doctorId, res.availability.days, user);
   } catch (err) {
     els.availability.innerHTML = `<p class="text-danger">Could not load availability. Please try again later.</p>`;
   }
+}
+
+async function refreshAvailabilitySilently() {
+  // Fetch fresh slots without showing the skeletons
+  const user = await getCurrentUser();
+  const today = new Date().toISOString().split('T')[0];
+  try {
+    const res = await api.get(`/api/doctors/${currentDoctorId}/availability?from=${today}&days=7`);
+    renderAvailability(currentDoctorId, res.availability.days, user);
+  } catch { /* ignore */ }
 }
 
 function renderAvailability(doctorId, days, user) {
@@ -98,13 +147,10 @@ function renderAvailability(doctorId, days, user) {
         </div>
         <div class="availability-slots">
           ${day.slots.map(s => {
-            // Build the booking URL using the parent-level doctorId
             const bookingUrl = `/booking.html?doctorId=${doctorId}&startAt=${encodeURIComponent(s.startAt)}`;
-            
-            // If logged in, go straight to booking. If not, go to login and pass the full booking URL as ?next=
             const href = isLoggedIn ? bookingUrl : `/login.html?next=${encodeURIComponent(bookingUrl)}`;
-            
-            return `<a href="${href}" class="slot-btn" title="Book at ${s.display}">${s.display}</a>`;
+            // Add data-startat so SSE can target this exact button
+            return `<a href="${href}" class="slot-btn" data-startat="${s.startAt}" title="Book at ${s.display}">${s.display}</a>`;
           }).join('')}
         </div>
       </div>
