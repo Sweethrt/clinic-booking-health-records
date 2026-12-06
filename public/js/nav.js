@@ -1,7 +1,4 @@
-// nav.js — initialize the site header.
-//   1. Wire the mobile menu toggle.
-//   2. Mark the current page's nav link with aria-current.
-//   3. Auth actions + PWA Install button.
+// nav.js — initialize the site header, auth state, theme toggle, and PWA install.
 
 import { getCurrentUser, logout, redirectTo, invalidateUserCache } from '/js/auth.js';
 
@@ -48,6 +45,56 @@ function markActive() {
   });
 }
 
+// Theme Toggle Logic
+function initThemeToggle() {
+  const html = document.documentElement;
+  
+  // Create the button
+  const themeBtn = document.createElement('button');
+  themeBtn.type = 'button';
+  themeBtn.className = 'btn btn--ghost btn--sm';
+  themeBtn.setAttribute('aria-label', 'Toggle dark mode');
+  themeBtn.innerHTML = `
+    <svg class="icon-sun hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  `;
+
+  // Determine current theme
+  const savedTheme = localStorage.getItem('theme');
+  const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const currentTheme = savedTheme || (systemPrefersDark ? 'dark' : 'light');
+
+  // Apply theme
+  html.setAttribute('data-theme', currentTheme);
+  updateIcon(currentTheme);
+
+  // Toggle handler
+  themeBtn.addEventListener('click', () => {
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    const newTheme = isDark ? 'light' : 'dark';
+    
+    // Add a class to trigger a smooth transition when toggling
+    html.style.setProperty('color-scheme', newTheme);
+    html.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    updateIcon(newTheme);
+  });
+
+  function updateIcon(theme) {
+    const sun = themeBtn.querySelector('.icon-sun');
+    const moon = themeBtn.querySelector('.icon-moon');
+    if (theme === 'dark') {
+      sun.classList.remove('hidden');
+      moon.classList.add('hidden');
+    } else {
+      sun.classList.add('hidden');
+      moon.classList.remove('hidden');
+    }
+  }
+
+  return themeBtn;
+}
+
 async function updateAuthActions() {
   const container = document.querySelector('[data-nav-auth]');
   if (!container) return;
@@ -55,13 +102,15 @@ async function updateAuthActions() {
   const user = await getCurrentUser({ force: true });
   container.innerHTML = '';
 
-  // Create the install button (hidden until the prompt is captured)
   const installBtn = document.createElement('button');
   installBtn.id = 'install-app-btn';
   installBtn.type = 'button';
   installBtn.className = 'btn btn--ghost btn--sm hidden';
   installBtn.textContent = 'Install App';
 
+  const themeBtn = initThemeToggle();
+
+  // If not logged in
   if (!user) {
     const signIn = document.createElement('a');
     signIn.href = '/login.html';
@@ -73,8 +122,9 @@ async function updateAuthActions() {
     register.className = 'btn btn--primary btn--sm';
     register.textContent = 'Create account';
 
-    container.append(installBtn, signIn, register);
+    container.append(installBtn, themeBtn, signIn, register);
   } else {
+    // If logged in
     const greeting = document.createElement('span');
     greeting.className = 'site-nav__user';
     greeting.textContent = `Hi, ${firstName(user.fullName)}`;
@@ -97,11 +147,9 @@ async function updateAuthActions() {
       redirectTo('/');
     });
 
-    container.append(installBtn, greeting, dash, logoutBtn);
+    container.append(installBtn, themeBtn, greeting, dash, logoutBtn);
   }
 
-  // The install prompt may already be stored (fired before this ran).
-  // Ask pwa.js to show the button if the prompt is available.
   if (typeof window.tryShowInstallButton === 'function') {
     window.tryShowInstallButton();
   }
