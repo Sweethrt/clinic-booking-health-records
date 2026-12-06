@@ -1,4 +1,4 @@
-// admin-dashboard.js — Overview for clinic admins.
+// admin-dashboard.js — Overview for clinic admins with pure CSS analytics.
 
 import { initAdmin } from '/js/admin-common.js';
 import { api } from '/js/api.js';
@@ -10,6 +10,8 @@ async function init() {
   try {
     const res = await api.get('/api/admin/stats');
     renderStats(res.stats);
+    renderChart();
+    
     document.getElementById('loading').classList.add('hidden');
     document.getElementById('content').classList.remove('hidden');
   } catch (err) {
@@ -28,7 +30,7 @@ function renderStats(stats) {
 
   if (!appt) {
     container.innerHTML = `
-      <div class="card text-center" style="padding: var(--sp-8);">
+      <div class="card text-center" style="padding: var(--sp-6);">
         <p class="text-muted">No upcoming appointments scheduled.</p>
       </div>
     `;
@@ -58,6 +60,40 @@ function renderStats(stats) {
           <strong class="text-sm">${appt.reference}</strong>
         </div>
       </div>
+    </div>
+  `;
+}
+
+function renderChart() {
+  const container = document.getElementById('chart-container');
+  
+  // Mock data for the demo. In v2, this would fetch from an endpoint.
+  const data = [
+    { label: 'Week 1', value: 12 },
+    { label: 'Week 2', value: 19 },
+    { label: 'Week 3', value: 15 },
+    { label: 'Week 4', value: 25 }
+  ];
+
+  // Find the max value to calculate percentage heights
+  const max = Math.max(...data.map(d => d.value));
+
+  container.innerHTML = `
+    <div style="display: flex; align-items: flex-end; justify-content: space-around; height: 200px; padding-top: var(--sp-6); border-bottom: 2px solid var(--border-default);">
+      ${data.map(d => {
+        const heightPct = (d.value / max) * 100;
+        return `
+          <div style="display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; width: 40px;">
+            <span style="font-size: var(--fs-xs); font-weight: 600; color: var(--fg-muted); margin-bottom: 4px;">${d.value}</span>
+            <div style="height: ${heightPct}%; width: 100%; background: var(--gradient-brand); border-radius: 4px 4px 0 0; transition: height 1s ease-out;"></div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+    <div style="display: flex; justify-content: space-around; padding-top: var(--sp-2);">
+      ${data.map(d => `
+        <div style="width: 40px; text-align: center; font-size: var(--fs-xs); color: var(--fg-subtle);">${d.label}</span>
+      `).join('')}
     </div>
   `;
 }

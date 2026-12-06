@@ -10,6 +10,7 @@ const adminDoctorController = require('../controllers/adminDoctorController');
 const adminScheduleController = require('../controllers/adminScheduleController');
 const adminAppointmentController = require('../controllers/adminAppointmentController');
 const adminStatsController = require('../controllers/adminStatsController');
+const adminPatientController = require('../controllers/adminPatientController');
 
 const router = express.Router();
 
@@ -18,6 +19,9 @@ router.use(requireRole(ROLES.CLINIC_ADMIN));
 router.use(requireOwnClinic);
 
 router.get('/stats', adminStatsController.get);
+
+// NEW: Patients CRM
+router.get('/patients', adminPatientController.list);
 
 router.get('/doctors', adminDoctorController.list);
 router.post('/doctors', adminDoctorController.create);

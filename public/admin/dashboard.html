@@ -7,8 +7,8 @@
   <title>Clinic Dashboard — ClearSlot</title>
   <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
   <link rel="apple-touch-icon" href="/icons/logo-mark.svg" />
-  <link rel="stylesheet" href="/css/app.css" />
   <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/css/app.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -40,15 +40,11 @@
     </div>
   </header>
 
-  <div class="offline-banner" id="offline-banner" role="status" hidden>
-    <span class="offline-banner__dot" aria-hidden="true"></span>
-    You are offline. Admin features require a connection.
-  </div>
-
   <nav class="admin-nav">
     <div class="container admin-nav__inner">
       <a href="/admin/dashboard.html" class="admin-nav__link" data-page="dashboard">Overview</a>
       <a href="/admin/appointments.html" class="admin-nav__link" data-page="appointments">Appointments</a>
+      <a href="/admin/patients.html" class="admin-nav__link" data-page="patients">Patients</a>
       <a href="/admin/doctors.html" class="admin-nav__link" data-page="doctors">Doctors</a>
       <a href="/admin/schedules.html" class="admin-nav__link" data-page="schedules">Schedules</a>
     </div>
@@ -82,22 +78,30 @@
           </div>
         </div>
 
-        <div class="grid-2-1">
-          <!-- Next Appointment -->
-          <div>
-            <h2 class="section-title mb-4">Next Appointment</h2>
-            <div id="next-appt-container">
-              <!-- Filled by JS -->
+        <div class="grid-2-1" style="display: grid; gap: var(--sp-6); grid-template-columns: 1fr;">
+          <!-- Main Column: Analytics & Next Appt -->
+          <div style="display: flex; flex-direction: column; gap: var(--sp-6);">
+            <div class="card">
+              <h2 class="section-title" style="font-size: var(--fs-lg); margin-bottom: var(--sp-4);">Appointment Trends (30 Days)</h2>
+              <div class="css-chart-container" id="chart-container">
+                <!-- Filled by JS -->
+              </div>
+            </div>
+
+            <div>
+              <h2 class="section-title" style="font-size: var(--fs-lg); margin-bottom: var(--sp-4);">Next Appointment</h2>
+              <div id="next-appt-container"></div>
             </div>
           </div>
 
-          <!-- Quick Links -->
+          <!-- Right Column: Quick Actions -->
           <div>
-            <h2 class="section-title mb-4">Quick Actions</h2>
-            <div class="card" style="display: flex; flex-direction: column; gap: var(--sp-3);">
-              <a href="/admin/appointments.html" class="btn btn--secondary btn--block" style="justify-content: flex-start;">Manage Appointments &rarr;</a>
-              <a href="/admin/doctors.html" class="btn btn--secondary btn--block" style="justify-content: flex-start;">Manage Doctors &rarr;</a>
-              <a href="/admin/schedules.html" class="btn btn--secondary btn--block" style="justify-content: flex-start;">Manage Schedules &rarr;</a>
+            <h2 class="section-title" style="font-size: var(--fs-lg); margin-bottom: var(--sp-4);">Quick Actions</h2>
+            <div class="card" style="display: flex; flex-direction: row; flex-wrap: wrap; gap: var(--sp-3);">
+              <a href="/admin/appointments.html" class="btn btn--secondary btn--block" style="flex: 1; justify-content: center;">Manage Appointments</a>
+              <a href="/admin/patients.html" class="btn btn--secondary btn--block" style="flex: 1; justify-content: center;">Patient Database</a>
+              <a href="/admin/doctors.html" class="btn btn--secondary btn--block" style="flex: 1; justify-content: center;">Manage Doctors</a>
+              <a href="/admin/schedules.html" class="btn btn--secondary btn--block" style="flex: 1; justify-content: center;">Manage Schedules</a>
             </div>
           </div>
         </div>
