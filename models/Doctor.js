@@ -64,6 +64,7 @@ const doctorSchema = new mongoose.Schema(
     ratingCount: { type: Number, default: 0, min: 0 },
 
     isActive: { type: Boolean, default: true },
+    isVerified: { type: Boolean, default: false },
   },
   baseSchemaOptions('doctors')
 );
@@ -81,3 +82,4 @@ doctorSchema.index({ clinic: 1, isActive: 1 }, { name: 'doctor_clinic_active' })
 doctorSchema.index({ specialty: 1, isActive: 1 }, { name: 'doctor_specialty_active' });
 
 module.exports = mongoose.model('Doctor', doctorSchema);
+

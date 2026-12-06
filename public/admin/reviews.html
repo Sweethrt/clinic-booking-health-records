@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>Reviews — ClearSlot</title><link rel="stylesheet" href="/css/app.css" /></head>
+<body>
+  <header class="site-header"><div class="container site-header__inner"><a href="/" class="site-logo">ClearSlot</a><nav class="site-nav"><ul class="site-nav__list"><li><a class="site-nav__link" href="/">Home</a></li><li class="site-nav__auth" data-nav-auth></li></ul></nav></div></header>
+  <nav class="admin-nav"><div class="container admin-nav__inner">
+    <a href="/admin/dashboard.html" class="admin-nav__link" data-page="dashboard">Overview</a>
+    <a href="/admin/appointments.html" class="admin-nav__link" data-page="appointments">Appointments</a>
+    <a href="/admin/patients.html" class="admin-nav__link" data-page="patients">Patients</a>
+    <a href="/admin/doctors.html" class="admin-nav__link" data-page="doctors">Doctors</a>
+    <a href="/admin/messages.html" class="admin-nav__link" data-page="messages">Inbox</a>
+    <a href="/admin/reviews.html" class="admin-nav__link" data-page="reviews">Reviews</a>
+  </div></nav>
+  <main class="section"><div class="container">
+    <h2 class="section-title mb-6">Patient Reviews</h2>
+    <div id="table-container" class="table-wrapper"><table class="data-table"><thead><tr><th>Date</th><th>Patient</th><th>Doctor</th><th>Rating</th><th>Review</th><th>Status</th><th>Actions</th></tr></thead><tbody id="reviews-tbody"></tbody></table></div>
+  </div></main>
+  <script type="module" src="/js/app.js"></script><script type="module" src="/js/admin-reviews.js"></script>
+</body></html>

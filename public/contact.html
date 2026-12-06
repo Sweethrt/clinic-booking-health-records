@@ -43,49 +43,49 @@
 
   <main id="main" class="section">
     <div class="container container--md">
-          <h1 class="section-title">Contact ClearSlot</h1>
-    <p class="section-lede">Have a question or need help? Send us a message and our team will get back to you.</p>
-    
-    <div class="grid-2-1" style="display: grid; gap: var(--sp-8); grid-template-columns: 1fr;">
-      <div class="card">
-        <div class="auth-error" id="contact-error" role="alert"></div>
-        <form id="contact-form">
-          <div class="profile-form__row">
-            <div class="form-group">
-              <label class="form-label">Your Name</label>
-              <input type="text" name="name" class="form-control" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Email Address</label>
-              <input type="email" name="email" class="form-control" required>
-            </div>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Subject</label>
-            <input type="text" name="subject" class="form-control">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Message</label>
-            <textarea name="message" class="form-control" rows="5" required></textarea>
-          </div>
-          <button type="submit" class="btn btn--primary" id="contact-submit">Send Message</button>
-        </form>
-      </div>
+      <h1 class="section-title">Contact ClearSlot</h1>
+      <p class="section-lede">Have a question or need help? Send us a message and our team will get back to you.</p>
       
-      <div class="card" style="background: var(--bg-subtle);">
-        <h3>Other ways to reach us</h3>
-        <p class="text-muted mt-2">For urgent clinical matters, please call your clinic directly.</p>
-        <ul class="mt-4" style="display: flex; flex-direction: column; gap: var(--sp-3);">
-          <li><strong>Email:</strong> support@clearslot.test</li>
-          <li><strong>Phone:</strong> +234 800 000 0000</li>
-          <li><strong>Office:</strong> 24 Admiralty Way, Lekki Phase 1, Lagos</li>
-        </ul>
+      <div style="display: grid; gap: var(--sp-8); grid-template-columns: 1fr;">
+        <div class="card">
+          <div class="auth-error" id="contact-error" role="alert"></div>
+          <form id="contact-form">
+            <div class="profile-form__row">
+              <div class="form-group">
+                <label class="form-label">Your Name</label>
+                <input type="text" name="name" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" name="email" class="form-control" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Subject</label>
+              <input type="text" name="subject" class="form-control">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Message</label>
+              <textarea name="message" class="form-control" rows="5" required></textarea>
+            </div>
+            <button type="submit" class="btn btn--primary" id="contact-submit">Send Message</button>
+          </form>
+        </div>
+        
+        <div class="card" style="background: var(--bg-subtle);">
+          <h3>Other ways to reach us</h3>
+          <p class="text-muted mt-2">For urgent clinical matters, please call your clinic directly.</p>
+          <ul class="mt-4" style="display: flex; flex-direction: column; gap: var(--sp-3);">
+            <li><strong>Email:</strong> support@clearslot.test</li>
+            <li><strong>Phone:</strong> +234 800 000 0000</li>
+            <li><strong>Office:</strong> 24 Admiralty Way, Lekki Phase 1, Lagos</li>
+          </ul>
+        </div>
       </div>
-    </div>
     </div>
   </main>
 
-    <footer class="site-footer">
+  <footer class="site-footer">
     <div class="container">
       <div class="site-footer__grid">
         <div>
@@ -137,35 +137,6 @@
   </footer>
 
   <script type="module" src="/js/app.js"></script>
-  <script type="module">document.getElementById('contact-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const btn = document.getElementById('contact-submit');
-  const err = document.getElementById('contact-error');
-  err.classList.remove('is-visible');
-  btn.disabled = true;
-  btn.classList.add('is-loading');
-
-  const formData = new FormData(e.target);
-  const data = Object.fromEntries(formData.entries());
-
-  try {
-    const res = await fetch('/api/contact', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    });
-    const result = await res.json();
-    if (!res.ok) throw new Error(result.message || 'Failed to send message');
-    
-    e.target.reset();
-    alert('Message sent successfully! We will be in touch soon.');
-  } catch (error) {
-    err.textContent = error.message;
-    err.classList.add('is-visible');
-  } finally {
-    btn.disabled = false;
-    btn.classList.remove('is-loading');
-  }
-});</script>
+  <script type="module" src="/js/contact.js"></script>
 </body>
 </html>

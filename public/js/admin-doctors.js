@@ -28,6 +28,7 @@ async function init() {
     const id = btn.dataset.id;
     if (btn.dataset.action === 'edit') editDoc(id);
     else if (btn.dataset.action === 'deactivate') deactivateDoc(id);
+    else if (btn.dataset.action === 'verify') verifyDoc(id);
   });
   fetchDoctors();
 }
@@ -80,6 +81,7 @@ function renderTable(doctors) {
       <td data-label="Actions">
         <div class="table-actions">
           <button class="btn btn--secondary btn--sm" data-action="edit" data-id="${d._id}">Edit</button>
+          <button class="btn btn--ghost btn--sm" data-action="verify" data-id="${d._id}">${d.isVerified ? "Unverify" : "Verify"}</button>
           <button class="btn btn--ghost btn--sm text-danger" data-action="deactivate" data-id="${d._id}">Deactivate</button>
         </div>
       </td>
@@ -92,6 +94,14 @@ async function editDoc(id) {
     const { doctor } = await api.get(`/api/admin/doctors/${id}`);
     openDoctorModal(doctor);
   } catch (err) { toast.error('Failed to load doctor details.'); }
+}
+
+async function verifyDoc(id) {
+  try {
+    await api.patch(`/api/admin/doctors/${id}/verify`);
+    toast.success('Doctor verification status updated.');
+    fetchDoctors();
+  } catch (err) { toast.error('Failed to verify.'); }
 }
 
 async function deactivateDoc(id) {
@@ -177,5 +187,6 @@ function openDoctorModal(doctor = null) {
 }
 
 init();
+
 
 

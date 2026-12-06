@@ -1,5 +1,3 @@
-// routes/adminRoutes.js
-
 const express = require('express');
 const { authRequired } = require('../middleware/authRequired');
 const requireRole = require('../middleware/requireRole');
@@ -11,6 +9,7 @@ const adminScheduleController = require('../controllers/adminScheduleController'
 const adminAppointmentController = require('../controllers/adminAppointmentController');
 const adminStatsController = require('../controllers/adminStatsController');
 const adminPatientController = require('../controllers/adminPatientController');
+const adminMiscController = require('../controllers/adminMiscController');
 
 const router = express.Router();
 
@@ -19,8 +18,6 @@ router.use(requireRole(ROLES.CLINIC_ADMIN));
 router.use(requireOwnClinic);
 
 router.get('/stats', adminStatsController.get);
-
-// NEW: Patients CRM
 router.get('/patients', adminPatientController.list);
 
 router.get('/doctors', adminDoctorController.list);
@@ -29,6 +26,7 @@ router.get('/doctors/:id', adminDoctorController.get);
 router.patch('/doctors/:id', adminDoctorController.update);
 router.delete('/doctors/:id', adminDoctorController.deactivate);
 router.patch('/doctors/:id/reactivate', adminDoctorController.reactivate);
+router.patch('/doctors/:id/verify', adminMiscController.toggleVerify);
 
 router.get('/doctors/:doctorId/schedules', adminScheduleController.list);
 router.post('/doctors/:doctorId/schedules', adminScheduleController.create);
@@ -39,5 +37,14 @@ router.get('/appointments/:id', adminAppointmentController.get);
 router.patch('/appointments/:id/complete', adminAppointmentController.complete);
 router.patch('/appointments/:id/cancel', adminAppointmentController.cancel);
 router.patch('/appointments/:id/notes', adminAppointmentController.updateNotes);
+
+// Messages & Reviews
+router.get('/messages', adminMiscController.getMessages);
+router.patch('/messages/:id/read', adminMiscController.markMessageRead);
+router.delete('/messages/:id', adminMiscController.deleteMessage);
+
+router.get('/reviews', adminMiscController.getReviews);
+router.patch('/reviews/:id/approve', adminMiscController.approveReview);
+router.delete('/reviews/:id', adminMiscController.deleteReview);
 
 module.exports = router;

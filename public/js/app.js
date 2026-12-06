@@ -1,5 +1,17 @@
 // app.js — boot script loaded on every page.
 
+// Suppress harmless ViewTransition errors caused by Service Worker intercepts
+window.addEventListener('unhandledrejection', (event) => {
+  if (
+    event.reason && 
+    event.reason.name === 'InvalidStateError' && 
+    event.reason.message && 
+    event.reason.message.includes('ViewTransition')
+  ) {
+    event.preventDefault(); // Stops the red console error
+  }
+});
+
 import './pwa.js'; // Register Service Worker and handle install prompt
 import { initNav } from '/js/nav.js';
 import {
@@ -110,3 +122,4 @@ if (document.readyState === 'loading') {
 } else {
   init();
 }
+
