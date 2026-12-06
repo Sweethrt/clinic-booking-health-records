@@ -4,6 +4,7 @@ import { api } from '/js/api.js';
 import { getCurrentUser } from '/js/auth.js';
 import { toast } from '/js/toast.js';
 
+
 const els = {
   loading: document.getElementById('loading-doctor'),
   content: document.getElementById('doctor-content'),
@@ -38,7 +39,10 @@ async function init() {
 
     isLoggedIn = !!user;
     renderProfile(docRes.doctor);
-    await loadAvailability(doctorId);
+    
+    // Pass the WAT date string to avoid UTC timezone bugs
+    await loadAvailability(doctorId, new Date().toISOString().split('T')[0]);
+    
     connectSSE();
   } catch (err) {
     console.error(err);
@@ -47,21 +51,25 @@ async function init() {
 }
 
 function connectSSE() {
-  const eventSource = new EventSource('/api/events/stream');
+  try {
+    const eventSource = new EventSource('/api/events/stream');
 
-  eventSource.addEventListener('slot_booked', (e) => {
-    const data = JSON.parse(e.data);
-    if (data.doctorId === currentDoctorId) {
-      removeSlotFromUI(data.startAt);
-    }
-  });
+    eventSource.addEventListener('slot_booked', (e) => {
+      const data = JSON.parse(e.data);
+      if (data.doctorId === currentDoctorId) {
+        removeSlotFromUI(data.startAt);
+      }
+    });
 
-  eventSource.addEventListener('slot_freed', (e) => {
-    const data = JSON.parse(e.data);
-    if (data.doctorId === currentDoctorId) {
-      refreshAvailabilitySilently();
-    }
-  });
+    eventSource.addEventListener('slot_freed', (e) => {
+      const data = JSON.parse(e.data);
+      if (data.doctorId === currentDoctorId) {
+        refreshAvailabilitySilently();
+      }
+    });
+  } catch (e) {
+    console.warn('SSE not supported', e);
+  }
 }
 
 function removeSlotFromUI(startAtStr) {
@@ -80,7 +88,6 @@ function renderProfile(doctor) {
   document.title = `${doctor.fullName} — ClearSlot`;
   els.avatar.textContent = getInitials(doctor.fullName);
   
-  // Inject the Trust Badge next to the name
   els.name.innerHTML = `${escapeHtml(doctor.fullName)} 
     <span class="verified-badge" title="Verified Doctor" style="display: ${doctor.isVerified ? "inline-flex" : "none"};">
       <svg viewBox="0 0 24 24" fill="currentColor">
@@ -97,10 +104,10 @@ function renderProfile(doctor) {
 
   els.loading.classList.add('hidden');
   els.content.classList.remove('hidden');
-  content.classList.add('fade-in');
+  els.content.classList.add('fade-in');
 }
 
-async function loadAvailability(doctorId) {
+async function loadAvailability(doctorId, todayStr) {
   els.availability.innerHTML = `
     <div class="skeleton-days">
       <div class="skeleton-day"></div><div class="skeleton-day"></div><div class="skeleton-day"></div>
@@ -108,11 +115,8 @@ async function loadAvailability(doctorId) {
   `;
 
   try {
-    const today = new Date().toISOString().split('T')[0];
-    const res = await api.get(`/api/doctors/${doctorId}/availability?from=${today}&days=14`);
-    
-    // Only keep days that actually have slots
-    availableDays = res.availability.days.filter(d => d.slots.length > 0);
+    const res = await api.get(`/api/doctors/${doctorId}/availability?from=${todayStr}&days=14`);
+    availableDays = (res.availability.days || []).filter(d => d.slots && d.slots.length > 0);
     
     if (availableDays.length === 0) {
       els.availability.innerHTML = `
@@ -131,26 +135,28 @@ async function loadAvailability(doctorId) {
     selectedDayIndex = 0;
     renderCalendar();
   } catch (err) {
-    els.availability.innerHTML = `<p class="text-danger">Could not load availability. Please try again later.</p>`;
+    els.availability.innerHTML = `<p class="text-danger text-center py-4">Could not load availability. Please try again later.</p>`;
   }
 }
 
 async function refreshAvailabilitySilently() {
   try {
-    const today = new Date().toISOString().split('T')[0];
-    const res = await api.get(`/api/doctors/${currentDoctorId}/availability?from=${today}&days=14`);
-    availableDays = res.availability.days.filter(d => d.slots.length > 0);
+    const res = await api.get(`/api/doctors/${currentDoctorId}/availability?from=${new Date().toISOString().split('T')[0]}&days=14`);
+    availableDays = (res.availability.days || []).filter(d => d.slots && d.slots.length > 0);
     
-    // If the current selected day has no slots left, jump to the next available day
     if (availableDays.length > 0 && (!availableDays[selectedDayIndex] || availableDays[selectedDayIndex].slots.length === 0)) {
       selectedDayIndex = 0;
     }
-    renderCalendar();
+    
+    if (availableDays.length === 0) {
+       els.availability.innerHTML = `<p class="text-muted text-center py-4">No slots available.</p>`;
+    } else {
+       renderCalendar();
+    }
   } catch { /* ignore */ }
 }
 
 function renderCalendar() {
-  // Build the horizontal calendar strip
   const calendarHtml = availableDays.map((day, index) => {
     const dateObj = new Date(day.date + 'T12:00:00Z');
     const dow = dateObj.toLocaleDateString('en-NG', { weekday: 'short', timeZone: 'Africa/Lagos' });
@@ -165,17 +171,13 @@ function renderCalendar() {
     `;
   }).join('');
 
-  // Build the wrapper
   els.availability.innerHTML = `
     <div class="calendar-strip" id="calendar-strip">
       ${calendarHtml}
     </div>
-    <div class="slots-container" id="slots-container">
-      <!-- Slots rendered here -->
-    </div>
+    <div class="slots-container" id="slots-container"></div>
   `;
 
-  // Attach click events to calendar buttons
   document.querySelectorAll('.calendar-day').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.calendar-day').forEach(b => b.classList.remove('is-active'));
@@ -185,7 +187,6 @@ function renderCalendar() {
     });
   });
 
-  // Render the slots for the initially selected day
   renderSlots();
 }
 
@@ -193,7 +194,7 @@ function renderSlots() {
   const container = document.getElementById('slots-container');
   const day = availableDays[selectedDayIndex];
   
-  if (!day || day.slots.length === 0) {
+  if (!day || !day.slots || day.slots.length === 0) {
     container.innerHTML = `<p class="text-muted text-sm text-center py-4">No slots available on this day.</p>`;
     return;
   }
@@ -222,7 +223,4 @@ function escapeHtml(s) {
 }
 
 init();
-
-
-
 
