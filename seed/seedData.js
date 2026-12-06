@@ -314,7 +314,16 @@ const demoPatients = [
   },
 ];
 
-module.exports = { clinics, doctors, clinicAdmins, demoPatients };
+const superAdmins = [
+  {
+    fullName: 'System Admin',
+    email: 'superadmin@clearslot.test',
+    phone: '+234 810 000 0000',
+    password: 'SuperAdmin123!',
+  }
+];
+
+module.exports = { clinics, doctors, clinicAdmins, demoPatients, superAdmins };
 
 // Sample appointments for the demo patient. These are created by runSeed.js
 // using relative dates so they stay relevant whenever the seed is re-run.
@@ -353,3 +362,4 @@ const sampleAppointments = [
 ];
 
 module.exports.sampleAppointments = sampleAppointments;
+

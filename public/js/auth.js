@@ -71,7 +71,7 @@ export function redirectAfterAuth(user, nextRaw) {
     redirectTo(next);
     return;
   }
-  if (user && user.role === 'clinic_admin') {
+  if (user && (user.role === 'clinic_admin' || user.role === 'super_admin')) {
     redirectTo('/admin/dashboard.html');
   } else {
     redirectTo('/dashboard.html');
@@ -92,9 +92,11 @@ export async function requireAuth({ redirectTo: dest = '/login.html' } = {}) {
 export async function requireRole(role, { redirectTo: dest = '/login.html' } = {}) {
   const user = await requireAuth({ redirectTo: dest });
   if (!user) return null;
-  if (user.role !== role) {
+  const roles = Array.isArray(role) ? role : [role];
+  if (!roles.includes(user.role)) {
     redirectTo('/');
     return null;
   }
   return user;
 }
+

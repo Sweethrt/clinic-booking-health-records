@@ -50,7 +50,7 @@ async function deleteReview(id) {
 
 // --- DOCTOR VERIFICATION ---
 async function toggleDoctorVerification(adminClinicId, doctorId) {
-  const doctor = await Doctor.findOne({ _id: doctorId, clinic: adminClinicId });
+  const doctor = await Doctor.findById(doctorId);
   if (!doctor) throw new ApiError(404, 'Doctor not found');
   doctor.isVerified = !doctor.isVerified;
   await doctor.save();
@@ -58,3 +58,4 @@ async function toggleDoctorVerification(adminClinicId, doctorId) {
 }
 
 module.exports = { getMessages, markMessageRead, deleteMessage, getReviews, approveReview, deleteReview, toggleDoctorVerification };
+

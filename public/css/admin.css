@@ -220,3 +220,75 @@
 .schedule-block__remove:hover {
   background: var(--color-danger-100);
 }
+
+/* =========================================================
+   MOBILE RESPONSIVENESS OVERRIDES
+   ========================================================= */
+
+/* Prevent horizontal overflow globally */
+body {
+  overflow-x: hidden;
+}
+
+@media (max-width: 768px) {
+  /* Stack the Action Bar (Search/Select/Add buttons) */
+  .admin-action-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-4);
+  }
+  
+  .admin-action-bar .flex {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .admin-action-bar .form-control {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Admin Filters (Search + Dropdowns) */
+  .admin-filters {
+    flex-direction: column;
+    width: 100%;
+  }
+  .admin-filters .form-control {
+    max-width: 100%;
+  }
+
+  /* Stack Schedule Blocks */
+  .schedule-blocks {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .schedule-block {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Table Mobile View Fixes */
+  .data-table td {
+    flex-wrap: wrap; /* Allow long text to wrap */
+    align-items: flex-start;
+  }
+  
+  /* Make long text cells (like Reviews or Messages) stack fully */
+  .data-table td[data-label="Review"] div,
+  .data-table td[data-label="Message"] div {
+    width: 100%;
+    text-align: left;
+    margin-top: 4px;
+    word-break: break-word; /* Prevent overflow from long words */
+    white-space: pre-wrap;
+  }
+
+  /* Ensure table actions wrap properly if there are 3 buttons */
+  .data-table td[data-label="Actions"] .table-actions {
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: flex-start;
+  }
+}

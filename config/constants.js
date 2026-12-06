@@ -5,6 +5,7 @@
 const ROLES = Object.freeze({
   PATIENT: 'patient',
   CLINIC_ADMIN: 'clinic_admin',
+  SUPER_ADMIN: 'super_admin',
 });
 
 const SPECIALTIES = Object.freeze([
@@ -27,3 +28,4 @@ const WEEKDAYS = Object.freeze([
 ]);
 
 module.exports = { ROLES, SPECIALTIES, WEEKDAYS };
+

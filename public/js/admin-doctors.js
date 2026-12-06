@@ -9,7 +9,8 @@ const els = {
   loading: document.getElementById('loading'),
   table: document.getElementById('table-container'),
   tbody: document.getElementById('doctors-tbody'),
-  addBtn: document.getElementById('add-doc-btn')
+  addBtn: document.getElementById('add-doc-btn'),
+  filterActive: document.getElementById('filter-active')
 };
 
 const SPECIALTIES = [
@@ -22,12 +23,14 @@ async function init() {
   if (!user) return;
 
   els.addBtn.onclick = () => openDoctorModal();
+  els.filterActive.onchange = fetchDoctors;
   els.tbody.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
     const id = btn.dataset.id;
     if (btn.dataset.action === 'edit') editDoc(id);
     else if (btn.dataset.action === 'deactivate') deactivateDoc(id);
+    else if (btn.dataset.action === 'reactivate') reactivateDoc(id);
     else if (btn.dataset.action === 'verify') verifyDoc(id);
   });
   fetchDoctors();
@@ -77,12 +80,18 @@ function renderTable(doctors) {
       </td>
       <td data-label="Specialty"><span class="badge badge--neutral">${d.specialty}</span></td>
       <td data-label="Duration">${d.consultationDurationMinutes} mins</td>
-      <td data-label="Status"><span class="badge badge--success">Active</span></td>
+      <td data-label="Status">
+        ${d.isActive 
+          ? '<span class="badge badge--success">Active</span>' 
+          : '<span class="badge badge--danger">Inactive</span>'}
+      </td>
       <td data-label="Actions">
         <div class="table-actions">
           <button class="btn btn--secondary btn--sm" data-action="edit" data-id="${d._id}">Edit</button>
           <button class="btn btn--ghost btn--sm" data-action="verify" data-id="${d._id}">${d.isVerified ? "Unverify" : "Verify"}</button>
-          <button class="btn btn--ghost btn--sm text-danger" data-action="deactivate" data-id="${d._id}">Deactivate</button>
+          ${d.isActive 
+            ? `<button class="btn btn--ghost btn--sm text-danger" data-action="deactivate" data-id="${d._id}">Deactivate</button>`
+            : `<button class="btn btn--secondary btn--sm" data-action="reactivate" data-id="${d._id}">Reactivate</button>`}
         </div>
       </td>
     </tr>
@@ -102,6 +111,14 @@ async function verifyDoc(id) {
     toast.success('Doctor verification status updated.');
     fetchDoctors();
   } catch (err) { toast.error('Failed to verify.'); }
+}
+
+async function reactivateDoc(id) {
+  try {
+    await api.patch(`/api/admin/doctors/${id}/reactivate`);
+    toast.success('Doctor reactivated.');
+    fetchDoctors();
+  } catch (err) { toast.error('Failed to reactivate.'); }
 }
 
 async function deactivateDoc(id) {
@@ -187,6 +204,7 @@ function openDoctorModal(doctor = null) {
 }
 
 init();
+
 
 
 

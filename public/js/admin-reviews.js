@@ -21,7 +21,7 @@ async function fetchData() {
     <td>${escapeHtml(r.patient.fullName)}</td>
     <td>${escapeHtml(r.doctor.fullName)}</td>
     <td>★ ${r.rating}</td>
-    <td>${escapeHtml(r.text)}</td>
+    <td data-label="Review"><div>${escapeHtml(r.text)}</div></td>
     <td>${r.isApproved ? 'Approved' : 'Pending'}</td>
     <td><div class="table-actions">
       ${!r.isApproved ? `<button class="btn btn--primary btn--sm" data-action="approve" data-id="${r._id}">Approve</button>` : ''}
@@ -30,3 +30,4 @@ async function fetchData() {
   </tr>`).join('');
 }
 init();
+

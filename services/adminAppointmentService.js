@@ -19,7 +19,7 @@ function normalizePaging(page, limit) {
 }
 
 async function buildQuery(adminClinicId, filters) {
-  const query = { clinic: adminClinicId };
+  const query = {}; // Demo mode: Show all appointments
   if (filters.date) {
     const start = new Date(`${filters.date}T00:00:00+01:00`);
     const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
@@ -78,7 +78,7 @@ async function listAppointments(adminClinicId, filters = {}) {
 
 async function getAppointment(adminClinicId, appointmentId) {
   if (!mongoose.isValidObjectId(appointmentId)) throw new ApiError(404, 'Appointment not found.');
-  const appt = await Appointment.findOne({ _id: appointmentId, clinic: adminClinicId })
+  const appt = await Appointment.findOne({ _id: appointmentId })
     .populate('patient', 'fullName email phone')
     .populate('doctor', 'fullName specialty')
     .populate('clinic', 'name area city phone')
@@ -90,7 +90,7 @@ async function getAppointment(adminClinicId, appointmentId) {
 async function markCompleted(adminClinicId, appointmentId) {
   if (!mongoose.isValidObjectId(appointmentId)) throw new ApiError(404, 'Appointment not found.');
   const updated = await Appointment.findOneAndUpdate(
-    { _id: appointmentId, clinic: adminClinicId, status: 'confirmed' },
+    { _id: appointmentId, status: 'confirmed' },
     {
       $set: { status: 'completed' },
       $push: { statusHistory: { status: 'completed', at: new Date(), action: 'completed', by: 'clinic_admin' } },
@@ -108,7 +108,7 @@ async function markCompleted(adminClinicId, appointmentId) {
 async function cancelAppointment(adminClinicId, appointmentId, reason) {
   if (!mongoose.isValidObjectId(appointmentId)) throw new ApiError(404, 'Appointment not found.');
   const updated = await Appointment.findOneAndUpdate(
-    { _id: appointmentId, clinic: adminClinicId, status: 'confirmed' },
+    { _id: appointmentId, status: 'confirmed' },
     {
       $set: {
         status: 'cancelled',
@@ -149,7 +149,7 @@ async function updateNotes(adminClinicId, appointmentId, text, author) {
   }
 
   const updated = await Appointment.findOneAndUpdate(
-    { _id: appointmentId, clinic: adminClinicId },
+    { _id: appointmentId },
     {
       $set: {
         'adminNotes.text': clean,
@@ -184,3 +184,5 @@ module.exports = {
   cancelAppointment,
   updateNotes,
 };
+
+

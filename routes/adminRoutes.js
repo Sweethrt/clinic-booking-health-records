@@ -14,7 +14,7 @@ const adminMiscController = require('../controllers/adminMiscController');
 const router = express.Router();
 
 router.use(authRequired);
-router.use(requireRole(ROLES.CLINIC_ADMIN));
+router.use(requireRole(ROLES.CLINIC_ADMIN, ROLES.SUPER_ADMIN));
 router.use(requireOwnClinic);
 
 router.get('/stats', adminStatsController.get);
@@ -48,3 +48,4 @@ router.patch('/reviews/:id/approve', adminMiscController.approveReview);
 router.delete('/reviews/:id', adminMiscController.deleteReview);
 
 module.exports = router;
+

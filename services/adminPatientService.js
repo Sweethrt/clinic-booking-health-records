@@ -5,7 +5,7 @@ const mongoose = require('mongoose');
 const Appointment = require('../models/Appointment');
 
 async function listClinicPatients(adminClinicId, { q } = {}) {
-  const matchStage = { clinic: new mongoose.Types.ObjectId(adminClinicId) };
+  const matchStage = {}; // Demo mode: Show all patients
 
   const pipeline = [
     { $match: matchStage },
@@ -56,3 +56,5 @@ async function listClinicPatients(adminClinicId, { q } = {}) {
 }
 
 module.exports = { listClinicPatients };
+
+

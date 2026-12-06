@@ -17,7 +17,7 @@ async function getStats(adminClinicId) {
   const tomorrowStart = new Date(`${tomorrowStr}T00:00:00+01:00`);
   const weekEnd = new Date(`${weekStr}T00:00:00+01:00`);
 
-  const base = { clinic: adminClinicId };
+  const base = {}; // Demo mode: Show global stats
 
   const [
     todayCount,
@@ -69,3 +69,5 @@ async function getStats(adminClinicId) {
 }
 
 module.exports = { getStats };
+
+

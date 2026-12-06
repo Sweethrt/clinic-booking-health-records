@@ -4,7 +4,7 @@ import { requireRole } from '/js/auth.js';
 
 export async function initAdmin(pageId) {
   // 1. Verify user is a clinic admin
-  const user = await requireRole('clinic_admin');
+  const user = await requireRole(['clinic_admin', 'super_admin']);
   if (!user) return null;
 
   // 2. Set active sub-nav link
@@ -21,3 +21,4 @@ export async function initAdmin(pageId) {
 export function escapeHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+

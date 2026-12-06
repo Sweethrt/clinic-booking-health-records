@@ -47,6 +47,12 @@ app.use(helmet({
   referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
 }));
 
+// ---- Favicon fallback ----
+// Browsers often request /favicon.ico blindly. Redirect it to our SVG.
+app.get('/favicon.ico', (req, res) => {
+  res.redirect(301, '/icons/favicon.svg');
+});
+
 // ---- Body parsers ----
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
@@ -161,3 +167,4 @@ app.use((err, req, res, next) => {
 });
 
 module.exports = app;
+

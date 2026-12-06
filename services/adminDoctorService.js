@@ -42,7 +42,7 @@ async function createDoctor(adminClinicId, data) {
 }
 
 async function listDoctors(adminClinicId, { q, specialty, active } = {}) {
-  const filter = { clinic: adminClinicId };
+  const filter = {}; // Demo mode: Show all doctors to all admins
   if (active === 'true') filter.isActive = true;
   else if (active === 'false') filter.isActive = false;
 
@@ -61,7 +61,7 @@ async function listDoctors(adminClinicId, { q, specialty, active } = {}) {
 
 async function getDoctor(adminClinicId, doctorId) {
   if (!mongoose.isValidObjectId(doctorId)) throw new ApiError(404, 'Doctor not found.');
-  const doc = await Doctor.findOne({ _id: doctorId, clinic: adminClinicId }).lean();
+  const doc = await Doctor.findById(doctorId).lean();
   if (!doc) throw new ApiError(404, 'Doctor not found.');
   return doc;
 }
@@ -73,7 +73,7 @@ async function updateDoctor(adminClinicId, doctorId, body) {
     throw new ApiError(422, 'No updatable fields provided.');
   }
   const doc = await Doctor.findOneAndUpdate(
-    { _id: doctorId, clinic: adminClinicId },
+    { _id: doctorId },
     updates,
     { new: true, runValidators: true }
   ).lean();
@@ -83,7 +83,7 @@ async function updateDoctor(adminClinicId, doctorId, body) {
 
 async function deactivateDoctor(adminClinicId, doctorId) {
   if (!mongoose.isValidObjectId(doctorId)) throw new ApiError(404, 'Doctor not found.');
-  const doctor = await Doctor.findOne({ _id: doctorId, clinic: adminClinicId });
+  const doctor = await Doctor.findById(doctorId);
   if (!doctor) throw new ApiError(404, 'Doctor not found.');
 
   // Block removal if the doctor has upcoming confirmed appointments.
@@ -109,7 +109,7 @@ async function deactivateDoctor(adminClinicId, doctorId) {
 async function reactivateDoctor(adminClinicId, doctorId) {
   if (!mongoose.isValidObjectId(doctorId)) throw new ApiError(404, 'Doctor not found.');
   const doc = await Doctor.findOneAndUpdate(
-    { _id: doctorId, clinic: adminClinicId },
+    { _id: doctorId },
     { isActive: true },
     { new: true }
   ).lean();
@@ -125,3 +125,6 @@ module.exports = {
   deactivateDoctor,
   reactivateDoctor,
 };
+
+
+
