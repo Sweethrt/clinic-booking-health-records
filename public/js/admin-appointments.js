@@ -62,7 +62,19 @@ async function fetchData() {
 
 function renderTable(appointments) {
   if (appointments.length === 0) {
-    els.tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-6">No appointments found matching your filters.</td></tr>`;
+    els.tbody.innerHTML = `
+      <tr>
+        <td colspan="6" style="padding: 0;">
+          <div class="empty-state" style="border: none; background: transparent;">
+            <div class="empty-state__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <h3 class="empty-state__title">No appointments found</h3>
+            <p class="empty-state__text">Try adjusting your filters or search query.</p>
+          </div>
+        </td>
+      </tr>
+    `;
     return;
   }
 
@@ -162,3 +174,4 @@ function openNotesModal(id, reference, existingText) {
 }
 
 init();
+

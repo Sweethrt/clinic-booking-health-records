@@ -48,7 +48,20 @@ async function fetchDoctors() {
 
 function renderTable(doctors) {
   if (doctors.length === 0) {
-    els.tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-6">No active doctors found.</td></tr>`;
+    els.tbody.innerHTML = `
+      <tr>
+        <td colspan="5" style="padding: 0;">
+          <div class="empty-state" style="border: none; background: transparent;">
+            <div class="empty-state__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <h3 class="empty-state__title">No doctors yet</h3>
+            <p class="empty-state__text">Add your first doctor to start accepting appointments.</p>
+            <button class="btn btn--primary mt-2" onclick="document.getElementById('add-doc-btn').click()">+ Add Doctor</button>
+          </div>
+        </td>
+      </tr>
+    `;
     return;
   }
 
@@ -161,3 +174,4 @@ function openDoctorModal(doctor = null) {
 }
 
 init();
+

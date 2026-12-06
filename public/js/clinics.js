@@ -130,10 +130,13 @@ function showSkeletons() {
 function renderClinics(clinics) {
   if (clinics.length === 0) {
     els.grid.innerHTML = `
-      <div class="empty-state" style="grid-column: 1 / -1;">
+      <div class="empty-state" style="grid-column: 1 / -1; border: none; background: transparent;">
+        <div class="empty-state__icon" style="background: var(--bg-subtle); color: var(--fg-muted);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
         <h3 class="empty-state__title">No clinics found</h3>
-        <p class="empty-state__text">Try adjusting your search or filters.</p>
-        <button class="btn btn--secondary mt-4" onclick="window.location.href='/clinics.html'">Clear filters</button>
+        <p class="empty-state__text">We couldn't find any clinics matching your search. Try adjusting your keywords or filters.</p>
+        <button class="btn btn--secondary" onclick="window.location.href='/clinics.html'">Clear all filters</button>
       </div>
     `;
     return;
@@ -239,3 +242,4 @@ function escapeHtml(s) {
 }
 
 init();
+

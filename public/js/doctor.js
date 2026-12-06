@@ -116,8 +116,12 @@ async function loadAvailability(doctorId) {
     if (availableDays.length === 0) {
       els.availability.innerHTML = `
         <div class="empty-state">
-          <h3 class="empty-state__title">No availability right now</h3>
-          <p class="empty-state__text">This doctor does not have any open slots in the next 14 days.</p>
+          <div class="empty-state__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l6-6M9 10l6 6"/></svg>
+          </div>
+          <h3 class="empty-state__title">Fully booked</h3>
+          <p class="empty-state__text">This doctor does not have any open slots in the next 14 days. Please check back later or choose another doctor.</p>
+          <a href="/clinics.html" class="btn btn--secondary">Browse other clinics</a>
         </div>
       `;
       return;
@@ -217,4 +221,5 @@ function escapeHtml(s) {
 }
 
 init();
+
 
