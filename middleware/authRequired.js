@@ -1,7 +1,5 @@
 // middleware/authRequired.js
 // Verifies the session cookie, loads the user, and attaches req.user.
-// On any failure the request is rejected with 401 — never let it fall
-// through to a controller.
 
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
@@ -18,7 +16,13 @@ async function authRequired(req, res, next) {
 
     let payload;
     try {
-      payload = jwt.verify(token, process.env.JWT_SECRET);
+      // Explicit algorithms: reject any token not signed with HS256.
+      // Prevents algorithm-confusion attacks where a malicious client
+      // crafts a token with alg=none or alg=RS256 expecting the server to
+      // treat the shared secret as a public key.
+      payload = jwt.verify(token, process.env.JWT_SECRET, {
+        algorithms: ['HS256'],
+      });
     } catch (err) {
       const msg = err.name === 'TokenExpiredError'
         ? 'Session expired. Please log in again.'

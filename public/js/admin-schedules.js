@@ -36,6 +36,13 @@ async function init() {
   };
 
   els.addBtn.onclick = () => openScheduleModal();
+
+  // CSP-safe removal via delegated listener
+  els.content.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action="remove-block"]');
+    if (!btn) return;
+    removeBlock(btn.dataset.id);
+  });
 }
 
 async function loadDoctors() {
@@ -71,13 +78,12 @@ async function loadSchedules() {
 
 function renderSchedules(blocks) {
   const container = els.content;
-  
+
   if (blocks.length === 0) {
     container.innerHTML = `<div class="text-center py-8 text-muted">No schedule blocks defined for this doctor.</div>`;
     return;
   }
 
-  // Group by weekday
   const grouped = {};
   blocks.forEach(b => {
     if (!grouped[b.weekday]) grouped[b.weekday] = [];
@@ -86,11 +92,11 @@ function renderSchedules(blocks) {
 
   container.innerHTML = DAYS.map(day => {
     if (!grouped[day]) return '';
-    
+
     const blocksHtml = grouped[day].map(b => `
       <div class="schedule-block">
         <span>${b.startTime} - ${b.endTime}</span>
-        <button class="schedule-block__remove" onclick="removeBlock('${b._id}')" title="Remove block">
+        <button class="schedule-block__remove" type="button" data-action="remove-block" data-id="${b._id}" title="Remove block">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
       </div>
@@ -105,7 +111,7 @@ function renderSchedules(blocks) {
   }).join('');
 }
 
-window.removeBlock = async (id) => {
+async function removeBlock(id) {
   if (!(await confirmDialog({ title: 'Remove this block?', body: 'This will remove the block from the schedule. If there are upcoming appointments, deletion will be blocked.', danger: true, confirmLabel: 'Remove' }))) return;
   try {
     await api.del(`/api/admin/schedules/${id}`);
@@ -119,7 +125,7 @@ window.removeBlock = async (id) => {
       toast.error(err.message || 'Failed to remove block.');
     }
   }
-};
+}
 
 function openScheduleModal() {
   const backdrop = document.createElement('div');
@@ -159,7 +165,7 @@ function openScheduleModal() {
     e.preventDefault();
     const btn = backdrop.querySelector('#sched-submit');
     btn.disabled = true; btn.classList.add('is-loading');
-    
+
     const payload = Object.fromEntries(new FormData(form).entries());
 
     try {

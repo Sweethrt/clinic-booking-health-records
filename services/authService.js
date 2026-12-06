@@ -1,7 +1,5 @@
 // services/authService.js
-// All password hashing and token issuance lives here.
-// The controller stays thin — it validates input, calls this service,
-// and sets the cookie.
+// Password hashing and token issuance.
 
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -9,8 +7,18 @@ const User = require('../models/User');
 const ApiError = require('../utils/apiError');
 const { ROLES } = require('../config/constants');
 
-const BCRYPT_ROUNDS = 10; // ~100ms per hash on 2024 hardware — good UX/security trade-off
+const BCRYPT_ROUNDS = 10;
 const TOKEN_TTL = '7d';
+
+// Precomputed bcrypt hash of a throwaway string. Used to make the login
+// path timing-consistent when the requested email does not exist — without
+// this, an attacker could enumerate registered emails by measuring response
+// latency (fast = user missing, slow = user exists but wrong password).
+//
+// The plaintext below is intentionally not stored anywhere; this hash is
+// only ever compared against, never matched in practice.
+const DUMMY_HASH =
+  '$2a$10$CwTycUXWue0Thq9StjUM0uJ8u5H6K/5vQqzrnNF1vUgp1FxR4mOiy';
 
 async function hashPassword(plain) {
   return bcrypt.hash(plain, BCRYPT_ROUNDS);
@@ -21,19 +29,14 @@ async function verifyPassword(plain, hash) {
 }
 
 function issueToken(user) {
-  // `sub` = subject (user id), `role` is also encoded so middleware can
-  // short-circuit some checks. It is re-verified against the DB on every
-  // request via authRequired, so a stale role in a token cannot grant
-  // access on its own.
+  // Sign with HS256 explicitly so the token header is unambiguous.
   return jwt.sign(
     { sub: user._id.toString(), role: user.role },
     process.env.JWT_SECRET,
-    { expiresIn: TOKEN_TTL }
+    { expiresIn: TOKEN_TTL, algorithm: 'HS256' }
   );
 }
 
-// The shape returned to clients. Never includes passwordHash (the schema
-// also strips it, but being explicit here documents intent).
 function publicUser(user) {
   return {
     id: user._id,
@@ -68,8 +71,6 @@ async function register({ fullName, email, phone, password }) {
       role: ROLES.PATIENT,
     });
   } catch (err) {
-    // Race condition: two simultaneous registrations passed the pre-check.
-    // The unique index on `email` rejects the second. Translate to 409.
     if (err.code === 11000) {
       throw new ApiError(409, 'An account with this email already exists.');
     }
@@ -80,17 +81,16 @@ async function register({ fullName, email, phone, password }) {
 }
 
 async function login({ email, password }) {
-  // passwordHash is select:false on the schema — must opt in explicitly.
   const user = await User.findOne({ email: email.toLowerCase() }).select('+passwordHash');
 
-  // Constant message regardless of which check failed — prevents user
-  // enumeration (attacker cannot tell if email exists).
-  if (!user || !user.isActive) {
-    throw new ApiError(401, 'Invalid email or password.');
-  }
+  // Timing-consistent path:
+  //   • If user exists:  bcrypt.compare(password, user.passwordHash)
+  //   • If user missing: bcrypt.compare(password, DUMMY_HASH) — always false
+  // Either way, the bcrypt compare runs and takes roughly the same time.
+  const hash = user ? user.passwordHash : DUMMY_HASH;
+  const ok = await verifyPassword(password, hash);
 
-  const ok = await verifyPassword(password, user.passwordHash);
-  if (!ok) {
+  if (!user || !ok || !user.isActive) {
     throw new ApiError(401, 'Invalid email or password.');
   }
 

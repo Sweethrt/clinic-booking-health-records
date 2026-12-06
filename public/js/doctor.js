@@ -1,7 +1,8 @@
 // doctor.js — renders doctor profile and fetches 7-day availability.
-// Slots link to the booking flow.
+// Generates direct booking links if logged in, or login redirect links if not.
 
 import { api } from '/js/api.js';
+import { getCurrentUser } from '/js/auth.js';
 
 const els = {
   loading: document.getElementById('loading-doctor'),
@@ -16,20 +17,24 @@ const els = {
 
 async function init() {
   const params = new URLSearchParams(window.location.search);
-  const id = params.get('id');
+  const doctorId = params.get('id');
   
-  if (!id) {
+  if (!doctorId) {
     window.location.href = '/clinics.html';
     return;
   }
 
   try {
-    // 1. Fetch Doctor
-    const res = await api.get(`/api/doctors/${id}`);
-    renderProfile(res.doctor);
+    // 1. Fetch Doctor Data and Auth State in parallel
+    const [docRes, user] = await Promise.all([
+      api.get(`/api/doctors/${doctorId}`),
+      getCurrentUser()
+    ]);
 
-    // 2. Fetch Availability
-    await loadAvailability(id);
+    renderProfile(docRes.doctor);
+
+    // 2. Fetch Availability (passing auth state so links are generated correctly)
+    await loadAvailability(doctorId, user);
   } catch (err) {
     console.error(err);
     els.loading.innerHTML = `<h2 class="text-danger">Doctor not found.</h2><a href="/clinics.html" class="btn btn--secondary mt-4">Back to directory</a>`;
@@ -51,7 +56,7 @@ function renderProfile(doctor) {
   els.content.classList.remove('hidden');
 }
 
-async function loadAvailability(doctorId) {
+async function loadAvailability(doctorId, user) {
   els.availability.innerHTML = `
     <div class="skeleton-days">
       <div class="skeleton-day"></div><div class="skeleton-day"></div><div class="skeleton-day"></div>
@@ -62,15 +67,15 @@ async function loadAvailability(doctorId) {
     // Fetch next 7 days
     const today = new Date().toISOString().split('T')[0];
     const res = await api.get(`/api/doctors/${doctorId}/availability?from=${today}&days=7`);
-    renderAvailability(res.availability.days);
+    renderAvailability(doctorId, res.availability.days, user);
   } catch (err) {
     els.availability.innerHTML = `<p class="text-danger">Could not load availability. Please try again later.</p>`;
   }
 }
 
-function renderAvailability(days) {
-  // Filter to only show days that have slots
+function renderAvailability(doctorId, days, user) {
   const daysWithSlots = days.filter(d => d.slots.length > 0);
+  const isLoggedIn = !!user;
 
   if (daysWithSlots.length === 0) {
     els.availability.innerHTML = `
@@ -83,7 +88,7 @@ function renderAvailability(days) {
   }
 
   els.availability.innerHTML = daysWithSlots.map(day => {
-    const dateObj = new Date(day.date + 'T12:00:00Z'); // Midday to avoid TZ issues
+    const dateObj = new Date(day.date + 'T12:00:00Z');
     const dayName = dateObj.toLocaleDateString('en-NG', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'Africa/Lagos' });
 
     return `
@@ -92,12 +97,15 @@ function renderAvailability(days) {
           <h3>${dayName}</h3>
         </div>
         <div class="availability-slots">
-          ${day.slots.map(s => `
-            <a href="/login.html?next=/booking.html?doctorId=${day.doctorId}&startAt=${encodeURIComponent(s.startAt)}" 
-               class="slot-btn" title="Book at ${s.display}">
-              ${s.display}
-            </a>
-          `).join('')}
+          ${day.slots.map(s => {
+            // Build the booking URL using the parent-level doctorId
+            const bookingUrl = `/booking.html?doctorId=${doctorId}&startAt=${encodeURIComponent(s.startAt)}`;
+            
+            // If logged in, go straight to booking. If not, go to login and pass the full booking URL as ?next=
+            const href = isLoggedIn ? bookingUrl : `/login.html?next=${encodeURIComponent(bookingUrl)}`;
+            
+            return `<a href="${href}" class="slot-btn" title="Book at ${s.display}">${s.display}</a>`;
+          }).join('')}
         </div>
       </div>
     `;

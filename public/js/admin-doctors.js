@@ -13,7 +13,7 @@ const els = {
 };
 
 const SPECIALTIES = [
-  'General Practice', 'Pediatrics', 'Internal Medicine', 
+  'General Practice', 'Pediatrics', 'Internal Medicine',
   'Obstetrics & Gynaecology', 'Dermatology', 'Cardiology'
 ];
 
@@ -22,6 +22,13 @@ async function init() {
   if (!user) return;
 
   els.addBtn.onclick = () => openDoctorModal();
+  els.tbody.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    if (btn.dataset.action === 'edit') editDoc(id);
+    else if (btn.dataset.action === 'deactivate') deactivateDoc(id);
+  });
   fetchDoctors();
 }
 
@@ -56,39 +63,36 @@ function renderTable(doctors) {
       <td data-label="Status"><span class="badge badge--success">Active</span></td>
       <td data-label="Actions">
         <div class="table-actions">
-          <button class="btn btn--secondary btn--sm" onclick="editDoc('${d._id}')">Edit</button>
-          <button class="btn btn--ghost btn--sm text-danger" onclick="deactivateDoc('${d._id}')">Deactivate</button>
+          <button class="btn btn--secondary btn--sm" data-action="edit" data-id="${d._id}">Edit</button>
+          <button class="btn btn--ghost btn--sm text-danger" data-action="deactivate" data-id="${d._id}">Deactivate</button>
         </div>
       </td>
     </tr>
   `).join('');
 }
 
-// Global actions
-window.editDoc = async (id) => {
+async function editDoc(id) {
   try {
     const { doctor } = await api.get(`/api/admin/doctors/${id}`);
     openDoctorModal(doctor);
   } catch (err) { toast.error('Failed to load doctor details.'); }
-};
+}
 
-window.deactivateDoc = async (id) => {
+async function deactivateDoc(id) {
   if (!(await confirmDialog({ title: 'Deactivate Doctor?', body: 'This will hide them from the public directory. You cannot deactivate if they have upcoming appointments.', danger: true, confirmLabel: 'Deactivate' }))) return;
   try {
     await api.del(`/api/admin/doctors/${id}`);
     toast.success('Doctor deactivated.');
     fetchDoctors();
   } catch (err) {
-    // 409 means they have upcoming appointments
     toast.error(err.message || 'Failed to deactivate.');
   }
-};
+}
 
-// Modal Logic
 function openDoctorModal(doctor = null) {
   const isEdit = !!doctor;
   const title = isEdit ? 'Edit Doctor' : 'Add Doctor';
-  
+
   const backdrop = document.createElement('div');
   backdrop.className = 'modal-backdrop';
   backdrop.innerHTML = `
@@ -134,7 +138,7 @@ function openDoctorModal(doctor = null) {
     e.preventDefault();
     const btn = backdrop.querySelector('#doc-submit');
     btn.disabled = true; btn.classList.add('is-loading');
-    
+
     const formData = new FormData(form);
     const payload = Object.fromEntries(formData.entries());
     payload.consultationDurationMinutes = Number(payload.consultationDurationMinutes);

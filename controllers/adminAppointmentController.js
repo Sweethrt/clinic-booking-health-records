@@ -1,6 +1,7 @@
 // controllers/adminAppointmentController.js
 
 const asyncHandler = require('../utils/asyncHandler');
+const ApiError = require('../utils/apiError');
 const adminAppointmentService = require('../services/adminAppointmentService');
 
 const list = asyncHandler(async (req, res) => {
@@ -31,4 +32,15 @@ const cancel = asyncHandler(async (req, res) => {
   res.status(200).json({ status: 'ok', appointment });
 });
 
-module.exports = { list, get, complete, cancel };
+const updateNotes = asyncHandler(async (req, res) => {
+  const { text } = req.body || {};
+  if (!text || typeof text !== 'string') {
+    throw new ApiError(422, 'text is required.');
+  }
+  const appointment = await adminAppointmentService.updateNotes(
+    req.adminClinicId, req.params.id, text, req.user
+  );
+  res.status(200).json({ status: 'ok', appointment });
+});
+
+module.exports = { list, get, complete, cancel, updateNotes };

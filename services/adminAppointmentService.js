@@ -1,5 +1,5 @@
 // services/adminAppointmentService.js
-// Clinic-scoped appointment reads and status changes.
+// Clinic-scoped appointment reads, status changes, and admin notes (Epic 6).
 
 const mongoose = require('mongoose');
 const Appointment = require('../models/Appointment');
@@ -7,6 +7,7 @@ const User = require('../models/User');
 const ApiError = require('../utils/apiError');
 const { escapeRegex } = require('../utils/validators');
 const { enrich } = require('./bookingService');
+const { containsClinicalTerm } = require('../utils/notesFilter');
 const { ROLES } = require('../config/constants');
 
 const STATUS_VALUES = ['confirmed', 'completed', 'cancelled'];
@@ -17,12 +18,8 @@ function normalizePaging(page, limit) {
   return { page: p, limit: l };
 }
 
-// Resolve the patient filter for `q` by matching patient name or email.
-// Falls back to reference search when `q` looks like a booking reference.
 async function buildQuery(adminClinicId, filters) {
   const query = { clinic: adminClinicId };
-
-  // Date / range
   if (filters.date) {
     const start = new Date(`${filters.date}T00:00:00+01:00`);
     const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
@@ -36,42 +33,25 @@ async function buildQuery(adminClinicId, filters) {
       query.startAt.$lt = t;
     }
   }
-
   if (filters.doctorId) {
-    if (!mongoose.isValidObjectId(filters.doctorId)) {
-      // Non-existent doctor → empty result, not error. Same pattern as Phase 4.
-      query.doctor = { $in: [] };
-    } else {
-      query.doctor = filters.doctorId;
-    }
+    query.doctor = mongoose.isValidObjectId(filters.doctorId) ? filters.doctorId : { $in: [] };
   }
-
   if (filters.status) {
-    if (!STATUS_VALUES.includes(filters.status)) {
-      query.status = '__invalid__';
-    } else {
-      query.status = filters.status;
-    }
+    query.status = STATUS_VALUES.includes(filters.status) ? filters.status : '__invalid__';
   }
-
   if (filters.q) {
     const q = filters.q.trim();
-    const isRef = /^CS-[A-Z0-9]{8}$/i.test(q);
-    if (isRef) {
+    if (/^CS-[A-Z0-9]{8}$/i.test(q)) {
       query.reference = q.toUpperCase();
     } else {
       const rx = escapeRegex(q);
       const patients = await User.find({
         role: ROLES.PATIENT,
-        $or: [
-          { fullName: { $regex: rx, $options: 'i' } },
-          { email: { $regex: rx, $options: 'i' } },
-        ],
+        $or: [{ fullName: { $regex: rx, $options: 'i' } }, { email: { $regex: rx, $options: 'i' } }],
       }).select('_id').lean();
       query.patient = { $in: patients.map((p) => p._id) };
     }
   }
-
   return query;
 }
 
@@ -85,20 +65,14 @@ async function listAppointments(adminClinicId, filters = {}) {
       .populate('patient', 'fullName email phone')
       .populate('doctor', 'fullName specialty')
       .populate('clinic', 'name area city')
-      .sort({ startAt: -1 })
-      .skip(skip)
-      .limit(limit)
-      .lean(),
+      .sort({ startAt: -1 }).skip(skip).limit(limit).lean(),
     Appointment.countDocuments(query),
   ]);
 
   const now = new Date();
   return {
     data: data.map((a) => enrich(a, now)),
-    pagination: {
-      page, limit, total,
-      pages: Math.max(1, Math.ceil(total / limit)),
-    },
+    pagination: { page, limit, total, pages: Math.max(1, Math.ceil(total / limit)) },
   };
 }
 
@@ -119,11 +93,7 @@ async function markCompleted(adminClinicId, appointmentId) {
     { _id: appointmentId, clinic: adminClinicId, status: 'confirmed' },
     {
       $set: { status: 'completed' },
-      $push: {
-        statusHistory: {
-          status: 'completed', at: new Date(), action: 'completed', by: 'clinic_admin',
-        },
-      },
+      $push: { statusHistory: { status: 'completed', at: new Date(), action: 'completed', by: 'clinic_admin' } },
     },
     { new: true }
   )
@@ -132,8 +102,6 @@ async function markCompleted(adminClinicId, appointmentId) {
     .populate('clinic', 'name area city')
     .lean();
   if (!updated) throw new ApiError(404, 'Appointment not found or not in confirmed state.');
-  // Completing drops the document out of the partial unique index → the
-  // slot is freed. Phase 6's atomicity guarantee is preserved.
   return enrich(updated);
 }
 
@@ -148,11 +116,7 @@ async function cancelAppointment(adminClinicId, appointmentId, reason) {
         cancelledBy: 'clinic_admin',
         cancellationReason: (reason || '').trim(),
       },
-      $push: {
-        statusHistory: {
-          status: 'cancelled', at: new Date(), action: 'cancelled', by: 'clinic_admin',
-        },
-      },
+      $push: { statusHistory: { status: 'cancelled', at: new Date(), action: 'cancelled', by: 'clinic_admin' } },
     },
     { new: true }
   )
@@ -164,9 +128,59 @@ async function cancelAppointment(adminClinicId, appointmentId, reason) {
   return enrich(updated);
 }
 
+// Epic 6: add or update a non-clinical note on the appointment.
+async function updateNotes(adminClinicId, appointmentId, text, author) {
+  if (!mongoose.isValidObjectId(appointmentId)) throw new ApiError(404, 'Appointment not found.');
+
+  const clean = (text || '').trim();
+  if (clean.length === 0) {
+    throw new ApiError(422, 'Note text is required.');
+  }
+  if (clean.length > 1000) {
+    throw new ApiError(422, 'Note is too long (max 1000 characters).');
+  }
+
+  const offending = containsClinicalTerm(clean);
+  if (offending) {
+    throw new ApiError(
+      422,
+      `This looks like a clinical note ("${offending}"). ClearSlot does not store medical records — please keep notes to logistics only.`
+    );
+  }
+
+  const updated = await Appointment.findOneAndUpdate(
+    { _id: appointmentId, clinic: adminClinicId },
+    {
+      $set: {
+        'adminNotes.text': clean,
+        'adminNotes.author': author._id,
+        'adminNotes.authorName': author.fullName,
+        'adminNotes.updatedAt': new Date(),
+      },
+      $push: {
+        statusHistory: {
+          status: 'notes_updated',
+          at: new Date(),
+          action: 'notes_updated',
+          by: 'clinic_admin',
+        },
+      },
+    },
+    { new: true }
+  )
+    .populate('patient', 'fullName email phone')
+    .populate('doctor', 'fullName specialty')
+    .populate('clinic', 'name area city')
+    .lean();
+  if (!updated) throw new ApiError(404, 'Appointment not found.');
+
+  return enrich(updated);
+}
+
 module.exports = {
   listAppointments,
   getAppointment,
   markCompleted,
   cancelAppointment,
+  updateNotes,
 };

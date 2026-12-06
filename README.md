@@ -247,3 +247,41 @@ Now includes: hero (with grid mesh, floating badge, mock card), animated trust b
 ### Everywhere
 
 Every page now ships the correct `<link rel="icon" type="image/svg+xml">`, `<link rel="apple-touch-icon">`, `<link rel="mask-icon">` tags. Every page includes the scroll progress bar and back-to-top button (injected by JS). Every page respects reduced-motion.
+
+---
+
+## Phase 17 — Epic 6: Health Record Notes
+
+Non-clinical notes on appointments, written by clinic admins and visible to
+patients. Explicitly **not** a medical record feature — the brief forbids
+storing diagnoses, prescriptions, or test results, and ClearSlot enforces this
+at three layers:
+
+1. **UI disclaimer** on both the admin modal and the patient view.
+2. **Server-side keyword filter** (`utils/notesFilter.js`) that rejects notes
+   containing clinical terms (diagnosis, prescription, mg, dosage, X-ray,
+   lab result, etc.).
+3. **Length cap** of 1000 characters.
+
+### Admin endpoint
+
+| Method | Path | Auth | Purpose |
+| --- | --- | --- | --- |
+| PATCH | `/api/admin/appointments/:id/notes` | Cookie + clinic admin | Add/edit non-clinical note |
+
+Request body: `{ text: "Please bring your insurance card next time." }`
+
+Response includes the full appointment with `adminNotes: { text, authorName, updatedAt }`.
+
+### Patient visibility
+
+`adminNotes` is included in every appointment returned by `/api/dashboard`
+and `/api/appointments/mine`. The admin's internal ObjectId is stripped
+before the response leaves the server — only `authorName` and `updatedAt`
+reach the browser.
+
+### Audit trail
+
+Every note update pushes an entry to `statusHistory` with
+`action: "notes_updated"`. The full history is queryable from the admin
+appointment detail view.
