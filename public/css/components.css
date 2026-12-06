@@ -1520,3 +1520,21 @@
   box-shadow: var(--shadow-sm);
   border: 1px solid var(--border-default);
 }
+
+/* =========================================================
+   TRUST BADGES
+   ========================================================= */
+.verified-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-blue-500);
+  margin-left: 6px;
+  vertical-align: middle;
+  position: relative;
+  top: -1px;
+}
+.verified-badge svg {
+  width: 20px;
+  height: 20px;
+}
