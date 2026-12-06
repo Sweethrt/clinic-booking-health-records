@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b6d5a" />
+  <title>Privacy Policy — ClearSlot</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icons/logo-mark.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a href="/" class="site-logo" aria-label="ClearSlot home">
+        <span class="site-logo__mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="lg-h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa48e"/><stop offset="1" stop-color="#073f34"/></linearGradient></defs>
+            <rect width="40" height="40" rx="10" fill="url(#lg-h)"/>
+            <circle cx="12" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
+            <circle cx="20" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
+            <circle cx="28" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
+            <path d="M7 26 L13 26 L17 18 L23 31 L27 22 L33 22" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+        </span>
+        <span class="site-logo__word">ClearSlot</span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav" type="button">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="site-nav" id="primary-nav" aria-label="Main">
+        <ul class="site-nav__list">
+          <li><a class="site-nav__link" href="/">Home</a></li>
+          <li><a class="site-nav__link" href="/clinics.html">Clinics</a></li>
+          <li class="site-nav__auth" data-nav-auth></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="section">
+    <div class="container container--md">
+          <h1 class="section-title">Privacy Policy</h1>
+    <p class="text-muted mb-6">Last updated: December 2026</p>
+    
+    <h3 class="mt-6 mb-2">1. Data We Collect</h3>
+    <p>ClearSlot collects only the information necessary to facilitate clinic appointments: full name, email, phone number, and optional date of birth.</p>
+    
+    <h3 class="mt-6 mb-2">2. Medical Records</h3>
+    <p><strong>ClearSlot does not store real medical records.</strong> We do not ask for, store, or process diagnoses, prescriptions, laboratory results, or sensitive clinical notes. Appointment notes are strictly non-clinical and limited to logistics (e.g., "bringing a family member").</p>
+    
+    <h3 class="mt-6 mb-2">3. Cookies and Caching</h3>
+    <p>We use a strictly necessary httpOnly cookie to keep you signed in. We do not use tracking cookies or third-party analytics. Our Service Worker caches public clinic directories and static assets for offline use, but <strong>never caches private patient data</strong>.</p>
+    
+    <h3 class="mt-6 mb-2">4. Data Security</h3>
+    <p>Passwords are hashed using bcrypt. Sessions are secured using JWT stored in httpOnly cookies to prevent XSS attacks. All API responses containing personal data are marked <code>Cache-Control: no-store</code>.</p>
+    </div>
+  </main>
+
+    <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div>
+          <a href="/" class="site-logo site-logo--inverse" aria-label="ClearSlot home">
+            <span class="site-logo__mark" aria-hidden="true">
+              <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="lg-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa48e"/><stop offset="1" stop-color="#073f34"/></linearGradient></defs>
+                <rect width="40" height="40" rx="10" fill="url(#lg-f)"/>
+                <circle cx="12" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
+                <circle cx="20" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
+                <circle cx="28" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
+                <path d="M7 26 L13 26 L17 18 L23 31 L27 22 L33 22" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              </svg>
+            </span>
+            <span class="site-logo__word">ClearSlot</span>
+          </a>
+          <p class="site-footer__tagline">Clear clinic booking. Built for Nigeria.</p>
+        </div>
+        <div>
+          <h3 class="site-footer__heading">Product</h3>
+          <ul class="site-footer__links">
+            <li><a href="/clinics.html">Find a clinic</a></li>
+            <li><a href="/register.html">Create account</a></li>
+            <li><a href="/login.html">Sign in</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="site-footer__heading">Company</h3>
+          <ul class="site-footer__links">
+            <li><a href="/about.html">About Us</a></li>
+            <li><a href="/contact.html">Contact</a></li>
+            <li><a href="/faq.html">FAQ</a></li>
+            <li><a href="/admin/dashboard.html">Clinic Admin</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="site-footer__heading">Legal</h3>
+          <ul class="site-footer__links">
+            <li><a href="/privacy.html">Privacy Policy</a></li>
+            <li><a href="/terms.html">Terms of Service</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="site-footer__bottom">
+        <span>© <span id="current-year">2026</span> ClearSlot Health · Demo only</span>
+        <span>Lagos · Abuja · Port Harcourt · Ibadan</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+  
+</body>
+</html>

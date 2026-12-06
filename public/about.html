@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b6d5a" />
+  <title>About Us — ClearSlot</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icons/logo-mark.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a href="/" class="site-logo" aria-label="ClearSlot home">
+        <span class="site-logo__mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="lg-h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa48e"/><stop offset="1" stop-color="#073f34"/></linearGradient></defs>
+            <rect width="40" height="40" rx="10" fill="url(#lg-h)"/>
+            <circle cx="12" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
+            <circle cx="20" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
+            <circle cx="28" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
+            <path d="M7 26 L13 26 L17 18 L23 31 L27 22 L33 22" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+        </span>
+        <span class="site-logo__word">ClearSlot</span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav" type="button">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="site-nav" id="primary-nav" aria-label="Main">
+        <ul class="site-nav__list">
+          <li><a class="site-nav__link" href="/">Home</a></li>
+          <li><a class="site-nav__link" href="/clinics.html">Clinics</a></li>
+          <li class="site-nav__auth" data-nav-auth></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="section">
+    <div class="container container--md">
+          <h1 class="section-title">About ClearSlot</h1>
+    <p class="section-lede">Clear clinic booking. Built for Nigeria.</p>
+    
+    <div class="grid-2-1" style="display: grid; gap: var(--sp-8); grid-template-columns: 1fr 1fr; align-items: center;">
+      <div>
+        <p>ClearSlot is a fictional healthtech MVP designed to demonstrate how modern web technology can solve appointment scheduling challenges in Nigerian clinics.</p>
+        <p class="mt-4">We built this to showcase:</p>
+        <ul class="mt-2" style="list-style: disc; padding-left: var(--sp-5); color: var(--fg-muted);">
+          <li>Real-time double-booking prevention using MongoDB unique indexes.</li>
+          <li>Offline-first Progressive Web App (PWA) capabilities for poor connectivity.</li>
+          <li>Timezone-accurate scheduling (WAT / Africa/Lagos).</li>
+          <li>A secure, role-based access control system for patients and admins.</li>
+        </ul>
+      </div>
+      <img src="https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&q=80&w=800" alt="Medical team" style="border-radius: var(--radius-xl); box-shadow: var(--shadow-lg);">
+    </div>
+    
+    <div class="card mt-8" style="background: var(--color-amber-100); color: var(--color-amber-700); border-color: rgba(138, 101, 8, 0.2);">
+      <strong>Disclaimer:</strong> This is a demo project. No real medical records, diagnoses, or prescriptions are stored. All clinics, doctors, and patients are invented.
+    </div>
+    </div>
+  </main>
+
+    <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div>
+          <a href="/" class="site-logo site-logo--inverse" aria-label="ClearSlot home">
+            <span class="site-logo__mark" aria-hidden="true">
+              <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="lg-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa48e"/><stop offset="1" stop-color="#073f34"/></linearGradient></defs>
+                <rect width="40" height="40" rx="10" fill="url(#lg-f)"/>
+                <circle cx="12" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
+                <circle cx="20" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
+                <circle cx="28" cy="11" r="1.8" fill="#fff" opacity="0.55"/>
+                <path d="M7 26 L13 26 L17 18 L23 31 L27 22 L33 22" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              </svg>
+            </span>
+            <span class="site-logo__word">ClearSlot</span>
+          </a>
+          <p class="site-footer__tagline">Clear clinic booking. Built for Nigeria.</p>
+        </div>
+        <div>
+          <h3 class="site-footer__heading">Product</h3>
+          <ul class="site-footer__links">
+            <li><a href="/clinics.html">Find a clinic</a></li>
+            <li><a href="/register.html">Create account</a></li>
+            <li><a href="/login.html">Sign in</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="site-footer__heading">Company</h3>
+          <ul class="site-footer__links">
+            <li><a href="/about.html">About Us</a></li>
+            <li><a href="/contact.html">Contact</a></li>
+            <li><a href="/faq.html">FAQ</a></li>
+            <li><a href="/admin/dashboard.html">Clinic Admin</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="site-footer__heading">Legal</h3>
+          <ul class="site-footer__links">
+            <li><a href="/privacy.html">Privacy Policy</a></li>
+            <li><a href="/terms.html">Terms of Service</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="site-footer__bottom">
+        <span>© <span id="current-year">2026</span> ClearSlot Health · Demo only</span>
+        <span>Lagos · Abuja · Port Harcourt · Ibadan</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+  
+</body>
+</html>
