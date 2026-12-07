@@ -1,7 +1,7 @@
 // sw.js — ClearSlot Service Worker
 // Caches static assets and public data only. NEVER caches private user data.
 
-const CACHE_NAME = 'clearslot-v37';
+const CACHE_NAME = 'clearslot-v39';
 
 // Assets to precache immediately on install
 const PRECACHE_ASSETS = [
@@ -39,6 +39,7 @@ const PRECACHE_ASSETS = [
   '/js/pwa.js',
   '/js/offline.js',
   '/js/track.js',
+  '/js/home-track.js',
   '/icons/favicon.svg',
   '/icons/logo-mark.svg',
   '/icons/icon-192.png',
