@@ -13,7 +13,8 @@ const els = {
   specialty: document.getElementById('doc-specialty'),
   clinic: document.getElementById('doc-clinic'),
   bio: document.getElementById('doc-bio'),
-  availability: document.getElementById('availability-container')
+  availability: document.getElementById('availability-container'),
+  srAnnouncements: document.getElementById('sr-announcements')
 };
 
 let currentDoctorId = null;
@@ -80,6 +81,7 @@ function removeSlotFromUI(startAtStr) {
     btn.style.pointerEvents = 'none';
     btn.title = "Just booked by someone else";
     btn.innerText = "Taken";
+    if (els.srAnnouncements) els.srAnnouncements.textContent = 'An appointment slot was just booked by another patient. The availability has been updated.';
     toast.info("Someone just booked a slot. Availability updated.");
   }
 }
@@ -223,4 +225,5 @@ function escapeHtml(s) {
 }
 
 init();
+
 

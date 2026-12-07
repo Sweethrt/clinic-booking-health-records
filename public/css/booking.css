@@ -418,3 +418,22 @@
   color: var(--fg-muted);
   margin-bottom: var(--sp-3);
 }
+
+/* =========================================================
+   ACCESSIBILITY: TOUCH TARGET SIZES (44x44 minimum)
+   ========================================================= */
+.slot-btn,
+.reschedule-slot-btn {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.calendar-day,
+.reschedule-day-btn {
+  min-height: 48px; /* Slightly larger for date selection */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
