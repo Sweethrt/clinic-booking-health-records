@@ -1,6 +1,6 @@
 // app.js — Builds and configures the Express application.
 
-require('dotenv').config();
+if (process.env.NODE_ENV !== 'test') { if (process.env.NODE_ENV !== 'test') { require('dotenv').config(); } }
 
 const express = require('express');
 const path = require('path');
@@ -167,4 +167,6 @@ app.use((err, req, res, next) => {
 });
 
 module.exports = app;
+
+
 
