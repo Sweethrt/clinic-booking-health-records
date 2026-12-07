@@ -8,7 +8,8 @@
     "dev": "nodemon server.js",
     "dbcheck": "node utils/checkDb.js",
     "seed": "node seed/runSeed.js",
-    "test": "cross-env NODE_ENV=test jest --runInBand --detectOpenHandles"
+    "test": "cross-env NODE_ENV=test jest --runInBand --detectOpenHandles",
+    "demo": "node seed/runSeed.js"
   },
   "keywords": [
     "clinic",
