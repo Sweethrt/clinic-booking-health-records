@@ -129,6 +129,41 @@ async function cancelAppointment(adminClinicId, appointmentId, reason) {
 }
 
 // Epic 6: add or update a non-clinical note on the appointment.
+async function bulkUpdateStatus(adminClinicId, appointmentIds, newStatus) {
+  if (!['completed', 'cancelled'].includes(newStatus)) {
+    throw new ApiError(400, 'Invalid bulk status.');
+  }
+  if (!Array.isArray(appointmentIds) || appointmentIds.length === 0) {
+    throw new ApiError(422, 'No appointments selected.');
+  }
+
+  const query = {
+    _id: { $in: appointmentIds },
+    status: 'confirmed', // Only update confirmed ones
+  };
+  if (adminClinicId) query.clinic = adminClinicId;
+
+  const updateData = {
+    $set: { status: newStatus },
+    $push: {
+      statusHistory: {
+        status: newStatus,
+        at: new Date(),
+        action: newStatus,
+        by: 'clinic_admin'
+      }
+    }
+  };
+
+  if (newStatus === 'cancelled') {
+    updateData.$set.cancelledAt = new Date();
+    updateData.$set.cancelledBy = 'clinic_admin';
+  }
+
+  const result = await Appointment.updateMany(query, updateData);
+  return { updatedCount: result.modifiedCount };
+}
+
 async function updateNotes(adminClinicId, appointmentId, text, author) {
   if (!mongoose.isValidObjectId(appointmentId)) throw new ApiError(404, 'Appointment not found.');
 
@@ -183,6 +218,8 @@ module.exports = {
   markCompleted,
   cancelAppointment,
   updateNotes,
+  bulkUpdateStatus,
 };
+
 
 

@@ -36,6 +36,7 @@ router.get('/appointments', adminAppointmentController.list);
 router.get('/appointments/:id', adminAppointmentController.get);
 router.patch('/appointments/:id/complete', adminAppointmentController.complete);
 router.patch('/appointments/:id/cancel', adminAppointmentController.cancel);
+router.patch('/appointments/bulk', adminAppointmentController.bulkUpdate);
 router.patch('/appointments/:id/notes', adminAppointmentController.updateNotes);
 
 // Messages & Reviews
@@ -48,4 +49,5 @@ router.patch('/reviews/:id/approve', adminMiscController.approveReview);
 router.delete('/reviews/:id', adminMiscController.deleteReview);
 
 module.exports = router;
+
 

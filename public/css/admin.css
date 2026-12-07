@@ -292,3 +292,32 @@ body {
     justify-content: flex-start;
   }
 }
+
+/* =========================================================
+   BULK ACTIONS BAR
+   ========================================================= */
+.bulk-action-bar {
+  position: sticky;
+  top: calc(var(--header-height) + var(--sp-4));
+  z-index: 50;
+  background: var(--color-teal-900);
+  color: var(--color-white);
+  padding: var(--sp-3) var(--sp-5);
+  border-radius: var(--radius-lg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--sp-4);
+  box-shadow: var(--shadow-lg);
+  animation: slide-down 200ms ease-out;
+}
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.bulk-action-bar.hidden { display: none; }
+.bulk-action-bar span { font-size: var(--fs-sm); }
+.bulk-action-bar .btn--primary { background: var(--color-white); color: var(--color-teal-900); border-color: var(--color-white); }
+.bulk-action-bar .btn--primary:hover { background: var(--color-mint-100); }
+.bulk-action-bar .text-danger { color: #fca5a5 !important; }
+.bulk-action-bar .text-danger:hover { background: rgba(255,255,255,0.1); color: #fecaca !important; }

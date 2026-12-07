@@ -66,8 +66,16 @@
           <input type="date" id="filter-date" class="form-control" placeholder="Date">
           <input type="search" id="filter-q" class="form-control" placeholder="Search patient or reference...">
         </div>
+        <button class="btn btn--secondary" id="export-csv-btn">Export CSV</button>
       </div>
 
+      <div id="bulk-action-bar" class="bulk-action-bar hidden">
+        <span><strong id="bulk-count">0</strong> selected</span>
+        <div class="flex gap-2">
+          <button class="btn btn--primary btn--sm" id="bulk-complete-btn">Mark Completed</button>
+          <button class="btn btn--ghost btn--sm text-danger" id="bulk-cancel-btn">Cancel</button>
+        </div>
+      </div>
       <div id="loading" class="text-center py-10">
         <p class="text-muted">Loading appointments...</p>
       </div>
@@ -76,6 +84,7 @@
         <table class="data-table">
           <thead>
             <tr>
+              <th style="width: 40px;"><input type="checkbox" id="select-all" style="cursor: pointer;"></th>
               <th>Date & Time</th>
               <th>Patient</th>
               <th>Doctor</th>
@@ -96,4 +105,5 @@
   <script type="module" src="/js/admin-appointments.js"></script>
 </body>
 </html>
+
 

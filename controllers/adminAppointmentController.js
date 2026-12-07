@@ -32,6 +32,14 @@ const cancel = asyncHandler(async (req, res) => {
   res.status(200).json({ status: 'ok', appointment });
 });
 
+const bulkUpdate = asyncHandler(async (req, res) => {
+  const { ids, status } = req.body || {};
+  const result = await adminAppointmentService.bulkUpdateStatus(
+    req.adminClinicId, ids, status
+  );
+  res.status(200).json({ status: 'ok', ...result });
+});
+
 const updateNotes = asyncHandler(async (req, res) => {
   const { text } = req.body || {};
   if (!text || typeof text !== 'string') {
@@ -43,4 +51,5 @@ const updateNotes = asyncHandler(async (req, res) => {
   res.status(200).json({ status: 'ok', appointment });
 });
 
-module.exports = { list, get, complete, cancel, updateNotes };
+module.exports = { list, get, complete, cancel, updateNotes, bulkUpdate };
+

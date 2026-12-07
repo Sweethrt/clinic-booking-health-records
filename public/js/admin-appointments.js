@@ -1,5 +1,3 @@
-// admin-appointments.js — with Epic 6 admin notes
-
 import { initAdmin, escapeHtml } from '/js/admin-common.js';
 import { api } from '/js/api.js';
 import { toast } from '/js/toast.js';
@@ -12,13 +10,22 @@ const els = {
   fStatus: document.getElementById('filter-status'),
   fDate: document.getElementById('filter-date'),
   fQ: document.getElementById('filter-q'),
+  exportBtn: document.getElementById('export-csv-btn'),
+  selectAllBtn: document.getElementById('select-all'),
+  bulkBar: document.getElementById('bulk-action-bar'),
+  bulkCount: document.getElementById('bulk-count'),
+  bulkComplete: document.getElementById('bulk-complete-btn'),
+  bulkCancel: document.getElementById('bulk-cancel-btn')
 };
+
+let currentAppointments = [];
 
 async function init() {
   const user = await initAdmin('appointments');
   if (!user) return;
+
   attachFilters();
-  attachDelegatedActions();
+  attachEvents();
   fetchData();
 }
 
@@ -30,21 +37,34 @@ function attachFilters() {
   els.fQ.oninput = debounce;
 }
 
-function attachDelegatedActions() {
-  els.tbody.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-action]');
-    if (!btn) return;
-    const { action, id } = btn.dataset;
-    if (action === 'complete') completeAppt(id);
-    else if (action === 'cancel') cancelAppt(id);
-    else if (action === 'note') openNotesModal(id, btn.dataset.ref, btn.dataset.notes);
+function attachEvents() {
+  els.tbody.addEventListener('click', handleRowActions);
+
+  // Select All Checkbox
+  els.selectAllBtn.addEventListener('change', (e) => {
+    const isChecked = e.target.checked;
+    document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = isChecked);
+    updateBulkBar();
   });
+
+  // Individual Checkboxes
+  els.tbody.addEventListener('change', (e) => {
+    if (e.target.classList.contains('row-checkbox')) updateBulkBar();
+  });
+
+  // Bulk Buttons
+  els.bulkComplete.addEventListener('click', () => handleBulkAction('completed'));
+  els.bulkCancel.addEventListener('click', () => handleBulkAction('cancelled'));
+  
+  // CSV Export
+  els.exportBtn.addEventListener('click', exportToCSV);
 }
 
 async function fetchData() {
   els.loading.classList.remove('hidden');
-  loading.classList.add('fade-in');
   els.table.classList.add('hidden');
+  els.selectAllBtn.checked = false;
+  updateBulkBar();
 
   const params = new URLSearchParams();
   if (els.fStatus.value) params.set('status', els.fStatus.value);
@@ -53,11 +73,10 @@ async function fetchData() {
 
   try {
     const { data } = await api.get(`/api/admin/appointments?${params.toString()}`);
+    currentAppointments = data;
     renderTable(data);
     els.loading.classList.add('hidden');
     els.table.classList.remove('hidden');
-    els.table.classList.add('fade-in');
-  table.classList.add('fade-in');
   } catch {
     els.loading.innerHTML = `<p class="text-danger">Failed to load appointments.</p>`;
   }
@@ -65,23 +84,11 @@ async function fetchData() {
 
 function renderTable(appointments) {
   if (appointments.length === 0) {
-    els.tbody.innerHTML = `
-      <tr>
-        <td colspan="6" style="padding: 0;">
-          <div class="empty-state" style="border: none; background: transparent;">
-            <div class="empty-state__icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            </div>
-            <h3 class="empty-state__title">No appointments found</h3>
-            <p class="empty-state__text">Try adjusting your filters or search query.</p>
-          </div>
-        </td>
-      </tr>
-    `;
+    els.tbody.innerHTML = `<tr><td colspan="7" style="padding:0;"><div class="empty-state" style="border:none;"><h3 class="empty-state__title">No appointments found</h3><p class="empty-state__text">Try adjusting your filters.</p></div></td></tr>`;
     return;
   }
 
-  els.tbody.innerHTML = appointments.map((appt) => {
+  els.tbody.innerHTML = appointments.map(appt => {
     let statusClass = 'badge--neutral';
     if (appt.status === 'confirmed') statusClass = 'badge--success';
     if (appt.status === 'completed') statusClass = 'badge--info';
@@ -93,6 +100,9 @@ function renderTable(appointments) {
 
     return `
       <tr>
+        <td data-label="Select" style="width: 40px;">
+          ${canAction ? `<input type="checkbox" class="row-checkbox" value="${appt._id}">` : ''}
+        </td>
         <td data-label="Date & Time">
           <div class="text-sm font-semibold">${appt.displayDate}</div>
           <div class="text-xs text-muted mt-1">${appt.displayStart} - ${appt.displayEnd}</div>
@@ -106,7 +116,7 @@ function renderTable(appointments) {
         <td data-label="Status"><span class="badge ${statusClass}">${appt.status}</span></td>
         <td data-label="Actions">
           <div class="table-actions">
-            <button class="btn btn--ghost btn--sm" data-action="note" data-id="${appt._id}" data-ref="${appt.reference}" data-notes="${escapeHtml(appt.adminNotes?.text || '')}" title="Add/edit non-clinical note">${hasNotes ? 'Edit note' : 'Add note'}</button>
+            <button class="btn btn--ghost btn--sm" data-action="note" data-id="${appt._id}" data-ref="${appt.reference}" data-notes="${escapeHtml(appt.adminNotes?.text || '')}">${hasNotes ? 'Edit note' : 'Add note'}</button>
             ${canAction ? `
               <button class="btn btn--primary btn--sm" data-action="complete" data-id="${appt._id}">Complete</button>
               <button class="btn btn--ghost btn--sm text-danger" data-action="cancel" data-id="${appt._id}">Cancel</button>
@@ -118,18 +128,98 @@ function renderTable(appointments) {
   }).join('');
 }
 
-async function completeAppt(id) {
-  if (!(await confirmDialog({ title: 'Complete Appointment?', body: 'Mark this visit as completed?', confirmLabel: 'Yes, complete' }))) return;
-  try { await api.patch(`/api/admin/appointments/${id}/complete`); toast.success('Appointment completed.'); fetchData(); }
-  catch (err) { toast.error(err.message || 'Failed.'); }
+// --- Bulk Actions Logic ---
+function getSelectedIds() {
+  return Array.from(document.querySelectorAll('.row-checkbox:checked')).map(cb => cb.value);
 }
 
-async function cancelAppt(id) {
-  if (!(await confirmDialog({ title: 'Cancel Appointment?', body: 'Are you sure? This will free the slot for other patients.', danger: true, confirmLabel: 'Yes, cancel' }))) return;
-  try { await api.patch(`/api/admin/appointments/${id}/cancel`, { reason: 'Cancelled by clinic' }); toast.success('Appointment cancelled.'); fetchData(); }
-  catch (err) { toast.error(err.message || 'Failed.'); }
+function updateBulkBar() {
+  const selected = getSelectedIds();
+  if (selected.length > 0) {
+    els.bulkBar.classList.remove('hidden');
+    els.bulkCount.textContent = selected.length;
+  } else {
+    els.bulkBar.classList.add('hidden');
+  }
 }
 
+async function handleBulkAction(status) {
+  const ids = getSelectedIds();
+  if (ids.length === 0) return;
+
+  const actionText = status === 'completed' ? 'complete' : 'cancel';
+  const ok = await confirmDialog({ 
+    title: `Bulk ${actionText}?`, 
+    body: `Are you sure you want to ${actionText} ${ids.length} appointments?`, 
+    danger: status === 'cancelled',
+    confirmLabel: `Yes, ${actionText}`
+  });
+  
+  if (!ok) return;
+
+  try {
+    const res = await api.patch('/api/admin/appointments/bulk', { ids, status });
+    toast.success(`${res.updatedCount} appointments marked as ${status}.`);
+    fetchData();
+  } catch (err) {
+    toast.error(err.message || 'Failed to update.');
+  }
+}
+
+// --- CSV Export Logic ---
+function exportToCSV() {
+  if (currentAppointments.length === 0) {
+    toast.info('No data to export.');
+    return;
+  }
+
+  const headers = ['Reference', 'Date', 'Time', 'Patient Name', 'Patient Phone', 'Doctor', 'Status', 'Notes'];
+  const rows = currentAppointments.map(a => [
+    a.reference,
+    a.displayDate,
+    a.displayStart,
+    a.patient.fullName,
+    a.patient.phone,
+    a.doctor.fullName,
+    a.status,
+    (a.notes || '').replace(/,/g, ';') // Prevent CSV breakage from commas
+  ]);
+
+  const csvContent = [
+    headers.join(','),
+    ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+  ].join('\n');
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.setAttribute('href', url);
+  link.setAttribute('download', `clearslot-appointments-${new Date().toISOString().split('T')[0]}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+// --- Single Row Actions ---
+async function handleRowActions(e) {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const { action, id } = btn.dataset;
+  
+  if (action === 'complete') {
+    if (await confirmDialog({ title: 'Complete Appointment?', body: 'Mark this visit as completed?', confirmLabel: 'Yes, complete' })) {
+      try { await api.patch(`/api/admin/appointments/${id}/complete`); toast.success('Completed.'); fetchData(); } catch (err) { toast.error(err.message); }
+    }
+  } else if (action === 'cancel') {
+    if (await confirmDialog({ title: 'Cancel Appointment?', body: 'Are you sure?', danger: true, confirmLabel: 'Yes, cancel' })) {
+      try { await api.patch(`/api/admin/appointments/${id}/cancel`, { reason: 'Cancelled by clinic' }); toast.success('Cancelled.'); fetchData(); } catch (err) { toast.error(err.message); }
+    }
+  } else if (action === 'note') {
+    openNotesModal(id, btn.dataset.ref, btn.dataset.notes);
+  }
+}
+
+// --- Notes Modal (Existing) ---
 function openNotesModal(id, reference, existingText) {
   const backdrop = document.createElement('div');
   backdrop.className = 'modal-backdrop';
@@ -137,12 +227,10 @@ function openNotesModal(id, reference, existingText) {
     <div class="modal" style="max-width: 560px;">
       <h2>Non-clinical note</h2>
       <p class="text-sm text-muted" style="margin-bottom: var(--sp-2);">Appointment ${escapeHtml(reference)}</p>
-      <div class="badge badge--amber" style="margin-bottom: var(--sp-4); display: inline-block;">Logistics only — no diagnoses, prescriptions, or results</div>
+      <div class="badge badge--amber" style="margin-bottom: var(--sp-4); display: inline-block;">Logistics only — no clinical info</div>
       <form id="notes-form">
         <div class="form-group">
-          <label for="notes-text" class="form-label">Note to patient</label>
           <textarea id="notes-text" name="text" class="form-control" rows="4" maxlength="1000" placeholder="e.g., Please bring your insurance card next time."></textarea>
-          <p class="form-hint">Non-clinical only. Max 1000 characters. The patient will see this on their dashboard.</p>
         </div>
         <div class="modal__actions">
           <button type="button" class="btn btn--ghost" id="notes-cancel">Cancel</button>
@@ -156,7 +244,6 @@ function openNotesModal(id, reference, existingText) {
   const form = backdrop.querySelector('#notes-form');
   const textarea = backdrop.querySelector('#notes-text');
   textarea.value = existingText || '';
-
   backdrop.querySelector('#notes-cancel').onclick = () => backdrop.remove();
   backdrop.onclick = (e) => { if (e.target === backdrop) backdrop.remove(); };
 
@@ -166,7 +253,7 @@ function openNotesModal(id, reference, existingText) {
     btn.disabled = true; btn.classList.add('is-loading');
     try {
       await api.patch(`/api/admin/appointments/${id}/notes`, { text: textarea.value });
-      toast.success('Note saved. The patient will see it on their dashboard.');
+      toast.success('Note saved.');
       backdrop.remove();
       fetchData();
     } catch (err) {
@@ -177,5 +264,3 @@ function openNotesModal(id, reference, existingText) {
 }
 
 init();
-
-
