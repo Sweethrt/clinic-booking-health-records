@@ -10,6 +10,9 @@ const { ROLES } = require('../config/constants');
 
 const router = express.Router();
 
+// Public tracking route (no auth required)
+router.get('/track/:reference', appointmentController.track);
+
 router.use(authRequired);
 router.use(requireRole(ROLES.PATIENT));
 
@@ -20,3 +23,4 @@ router.patch('/:id/reschedule', appointmentController.reschedule);
 router.patch('/:id/cancel', appointmentController.cancel);
 
 module.exports = router;
+

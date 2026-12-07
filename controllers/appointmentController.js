@@ -30,6 +30,14 @@ const listMine = asyncHandler(async (req, res) => {
   res.status(200).json({ status: 'ok', bucket, data });
 });
 
+const track = asyncHandler(async (req, res) => {
+  const reference = req.params.reference;
+  if (!reference) throw new ApiError(422, 'Reference code is required.');
+  
+  const appointment = await bookingService.getByReference(reference);
+  res.status(200).json({ status: 'ok', appointment });
+});
+
 const getMine = asyncHandler(async (req, res) => {
   const appointment = await bookingService.getMineById({
     patientId: req.user._id,
@@ -59,4 +67,5 @@ const cancel = asyncHandler(async (req, res) => {
   res.status(200).json({ status: 'ok', appointment });
 });
 
-module.exports = { create, listMine, getMine, reschedule, cancel };
+module.exports = { create, listMine, getMine, track, reschedule, cancel };
+

@@ -185,6 +185,17 @@ async function listMineBucketed(patientId, bucket = 'all') {
   return appts.map((a) => enrich(a, now));
 }
 
+async function getByReference(reference) {
+  const appt = await Appointment.findOne({ reference: reference.toUpperCase() })
+    .populate('doctor', 'fullName specialty')
+    .populate('clinic', 'name area city address')
+    .populate('patient', 'fullName')
+    .lean();
+    
+  if (!appt) throw new ApiError(404, 'No appointment found with that reference.');
+  return enrich(appt);
+}
+
 async function getMineById({ patientId, appointmentId }) {
   if (!mongoose.isValidObjectId(appointmentId)) throw new ApiError(404, 'Appointment not found.');
   const appt = await Appointment.findOne({ _id: appointmentId, patient: patientId })
@@ -196,6 +207,7 @@ async function getMineById({ patientId, appointmentId }) {
 }
 
 module.exports = {
-  createBooking, reschedule, cancel, listMine, listMineBucketed, getMineById, enrich,
+  createBooking, reschedule, cancel, listMine, listMineBucketed, getMineById, getByReference, enrich,
   _internal: { watDateStringFor, assertSlotIsValid, assertNoPatientConflict },
 };
+
