@@ -1,13 +1,4 @@
 // api.js — single fetch wrapper for every API call.
-//
-// Design notes:
-//   • `credentials: 'include'` sends the httpOnly session cookie on every
-//     request. Without it, /api/auth/me would always 401 even when signed in.
-//   • Every call goes through here. No page writes a raw fetch — this is how
-//     we guarantee Phase 16's "no auth in localStorage, no cached PII" rules
-//     stay true across future phases.
-//   • Errors carry HTTP status, message, and optional details — matching the
-//     shape the server returns.
 
 export class ApiError extends Error {
   constructor(status, message, details) {
@@ -25,8 +16,6 @@ export class ApiError extends Error {
 }
 
 export async function apiFetch(url, options = {}) {
-  // If the browser is offline, fail fast with a friendly status 0.
-  // The whole offline story (Phase 15) starts here.
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     throw new ApiError(0, 'You are offline. This action needs a connection.');
   }
@@ -46,7 +35,6 @@ export async function apiFetch(url, options = {}) {
     throw new ApiError(0, 'Network error. Please check your connection.');
   }
 
-  // Parse the response body as JSON, tolerate empty responses.
   let data = null;
   const text = await response.text();
   if (text) {
@@ -55,6 +43,14 @@ export async function apiFetch(url, options = {}) {
   }
 
   if (!response.ok) {
+    // Handle 401 globally ONLY if we aren't on an auth page or an auth route.
+    const isAuthRoute = url.includes('/api/auth/login') || url.includes('/api/auth/register') || url.includes('/api/auth/me');
+    const isAuthPage = window.location.pathname.includes('login.html') || window.location.pathname.includes('register.html');
+    
+    if (response.status === 401 && !isAuthRoute && !isAuthPage) {
+      window.dispatchEvent(new CustomEvent('session-expired'));
+    }
+    
     const message = (data && data.message) || 'Request failed.';
     throw new ApiError(response.status, message, data && data.details);
   }
@@ -62,7 +58,6 @@ export async function apiFetch(url, options = {}) {
   return data;
 }
 
-// Convenience helpers — most code will use these.
 export const api = {
   get:    (url)        => apiFetch(url),
   post:   (url, body)  => apiFetch(url, { method: 'POST',   body: JSON.stringify(body || {}) }),

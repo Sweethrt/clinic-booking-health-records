@@ -104,7 +104,10 @@ async function handleSubmit(e) {
     const user = await login(email, password);
     toast.success(`Welcome back, ${firstName(user.fullName)}.`);
     // Short delay so the toast is visible before navigation.
-    setTimeout(() => redirectAfterAuth(user, nextRaw), 350);
+    setTimeout(() => {
+      const next = safeRedirectTarget(nextRaw, null) || (user.role === 'clinic_admin' || user.role === 'super_admin' ? '/admin/dashboard.html' : '/dashboard.html');
+      window.location.replace(next);
+    }, 350);
   } catch (err) {
     setLoading(false);
     if (err instanceof ApiError) {
@@ -137,3 +140,4 @@ function firstName(fullName) {
 }
 
 init();
+

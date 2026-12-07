@@ -15,6 +15,26 @@ import {
   initTypewriter,
 } from '/js/animations.js';
 
+// ---- Session Expiry Handler ----
+import { openModal } from '/js/modal.js';
+import { redirectTo } from '/js/auth.js';
+
+let hasShownSessionExpired = false;
+window.addEventListener('session-expired', async () => {
+  if (hasShownSessionExpired) return;
+  hasShownSessionExpired = true;
+
+  await openModal({
+    title: 'Session Expired',
+    body: 'Your secure session has timed out. Please log in again to continue where you left off.',
+    confirmLabel: 'Log in again',
+    cancelLabel: 'Cancel'
+  });
+  
+  const next = encodeURIComponent(window.location.pathname + window.location.search);
+  redirectTo(`/login.html?next=${next}`);
+});
+
 function initOfflineBanner() {
   const banner = document.getElementById('offline-banner');
   if (!banner) return;
@@ -112,5 +132,6 @@ if (document.readyState === 'loading') {
 } else {
   init();
 }
+
 
 
