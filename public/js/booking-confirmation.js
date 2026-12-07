@@ -2,6 +2,7 @@
 
 import { requireAuth } from '/js/auth.js';
 import { api, ApiError } from '/js/api.js';
+import { fireConfetti } from '/js/confetti.js';
 
 const els = {
   loading: document.getElementById('loading-state'),
@@ -45,6 +46,7 @@ async function init() {
     els.error.classList.add('hidden');
     els.success.classList.remove('hidden');
     els.success.classList.add('fade-in');
+    fireConfetti();
     
   } catch (err) {
     console.error('Failed to load appointment:', err);
@@ -73,3 +75,4 @@ function showErrorState() {
 }
 
 init();
+
