@@ -8,6 +8,7 @@ const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
 const helmet = require('helmet');
 const hpp = require('hpp');
+const compression = require('compression');
 const rateLimit = require('express-rate-limit');
 
 const { getDbInfo } = require('./utils/dbState');
@@ -52,6 +53,9 @@ app.use(helmet({
 app.get('/favicon.ico', (req, res) => {
   res.redirect(301, '/icons/favicon.svg');
 });
+
+// ---- Compression ----
+app.use(compression());
 
 // ---- Body parsers ----
 app.use(express.json({ limit: '100kb' }));
@@ -167,6 +171,7 @@ app.use((err, req, res, next) => {
 });
 
 module.exports = app;
+
 
 
 
