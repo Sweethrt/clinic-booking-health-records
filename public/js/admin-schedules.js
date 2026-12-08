@@ -32,7 +32,6 @@ async function init() {
       els.addBtn.disabled = true;
       els.content.classList.add('hidden');
       els.empty.classList.remove('hidden');
-  empty.classList.add('fade-in');
     }
   };
 
@@ -64,19 +63,17 @@ async function loadSchedules() {
   els.empty.classList.add('hidden');
   els.content.classList.add('hidden');
   els.loading.classList.remove('hidden');
-  loading.classList.add('fade-in');
 
   try {
     const { data } = await api.get(`/api/admin/doctors/${currentDoctorId}/schedules`);
     renderSchedules(data);
     els.loading.classList.add('hidden');
     els.content.classList.remove('hidden');
-  content.classList.add('fade-in');
+    els.content.classList.add('fade-in');
   } catch (err) {
     toast.error('Failed to load schedules.');
     els.loading.classList.add('hidden');
     els.empty.classList.remove('hidden');
-  empty.classList.add('fade-in');
   }
 }
 
@@ -84,7 +81,7 @@ function renderSchedules(blocks) {
   const container = els.content;
 
   if (blocks.length === 0) {
-    container.innerHTML = `<div class="text-center py-8 text-muted">No schedule blocks defined for this doctor.</div>`;
+    container.innerHTML = `<div class="empty-state" style="border: none;"><div class="empty-state__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><h3 class="empty-state__title">No schedule blocks</h3><p class="empty-state__text">Add your first availability block to start accepting appointments.</p><button class="btn btn--primary mt-2" onclick="document.getElementById('add-schedule-btn').click()">+ Add Block</button></div>`;
     return;
   }
 
@@ -185,4 +182,3 @@ function openScheduleModal() {
 }
 
 init();
-
