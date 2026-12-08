@@ -13,12 +13,21 @@ const adminMiscController = require('../controllers/adminMiscController');
 
 const router = express.Router();
 
+const adminClinicController = require('../controllers/adminClinicController');
+
 router.use(authRequired);
 router.use(requireRole(ROLES.CLINIC_ADMIN, ROLES.SUPER_ADMIN));
 router.use(requireOwnClinic);
 
 router.get('/stats', adminStatsController.get);
 router.get('/patients', adminPatientController.list);
+
+// Clinic Management
+router.get('/clinics', adminClinicController.list);
+router.post('/clinics', adminClinicController.create);
+router.patch('/clinics/:id', adminClinicController.update);
+router.patch('/clinics/:id/suspend', adminClinicController.toggleSuspend);
+router.delete('/clinics/:id', adminClinicController.remove);
 
 router.get('/doctors', adminDoctorController.list);
 router.post('/doctors', adminDoctorController.create);
@@ -49,5 +58,6 @@ router.patch('/reviews/:id/approve', adminMiscController.approveReview);
 router.delete('/reviews/:id', adminMiscController.deleteReview);
 
 module.exports = router;
+
 
 
