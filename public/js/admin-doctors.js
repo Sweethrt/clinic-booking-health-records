@@ -18,36 +18,51 @@ const SPECIALTIES = [
   'Obstetrics & Gynaecology', 'Dermatology', 'Cardiology'
 ];
 
+let allClinics = [];
+
 async function init() {
   const user = await initAdmin('doctors');
   if (!user) return;
 
+  // Fetch clinics for the dropdown
+  try {
+    const res = await api.get('/api/clinics?limit=100');
+    allClinics = res.data;
+  } catch (e) {
+    console.warn('Failed to load clinics', e);
+  }
+
   els.addBtn.onclick = () => openDoctorModal();
-  els.filterActive.onchange = fetchDoctors;
+  
+  if (els.filterActive) {
+    els.filterActive.onchange = fetchDoctors;
+  }
+
   els.tbody.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
     const id = btn.dataset.id;
     if (btn.dataset.action === 'edit') editDoc(id);
     else if (btn.dataset.action === 'deactivate') deactivateDoc(id);
-    else if (btn.dataset.action === 'reactivate') reactivateDoc(id);
     else if (btn.dataset.action === 'verify') verifyDoc(id);
   });
+  
   fetchDoctors();
 }
 
 async function fetchDoctors() {
   els.loading.classList.remove('hidden');
-  loading.classList.add('fade-in');
   els.table.classList.add('hidden');
 
+  const activeFilter = els.filterActive ? els.filterActive.value : 'true';
+  const query = activeFilter === 'all' ? '' : '?active=true';
+
   try {
-    const { data } = await api.get('/api/admin/doctors?active=true');
+    const { data } = await api.get(`/api/admin/doctors${query}`);
     renderTable(data);
     els.loading.classList.add('hidden');
     els.table.classList.remove('hidden');
     els.table.classList.add('fade-in');
-  table.classList.add('fade-in');
   } catch (err) {
     els.loading.innerHTML = `<p class="text-danger">Failed to load doctors.</p>`;
   }
@@ -55,20 +70,7 @@ async function fetchDoctors() {
 
 function renderTable(doctors) {
   if (doctors.length === 0) {
-    els.tbody.innerHTML = `
-      <tr>
-        <td colspan="5" style="padding: 0;">
-          <div class="empty-state" style="border: none; background: transparent;">
-            <div class="empty-state__icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-            </div>
-            <h3 class="empty-state__title">No doctors yet</h3>
-            <p class="empty-state__text">Add your first doctor to start accepting appointments.</p>
-            <button class="btn btn--primary mt-2" onclick="document.getElementById('add-doc-btn').click()">+ Add Doctor</button>
-          </div>
-        </td>
-      </tr>
-    `;
+    els.tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-6">No doctors found.</td></tr>`;
     return;
   }
 
@@ -81,14 +83,12 @@ function renderTable(doctors) {
       <td data-label="Specialty"><span class="badge badge--neutral">${d.specialty}</span></td>
       <td data-label="Duration">${d.consultationDurationMinutes} mins</td>
       <td data-label="Status">
-        ${d.isActive 
-          ? '<span class="badge badge--success">Active</span>' 
-          : '<span class="badge badge--danger">Inactive</span>'}
+        ${d.isActive ? '<span class="badge badge--success">Active</span>' : '<span class="badge badge--danger">Inactive</span>'}
       </td>
       <td data-label="Actions">
         <div class="table-actions">
           <button class="btn btn--secondary btn--sm" data-action="edit" data-id="${d._id}">Edit</button>
-          <button class="btn btn--ghost btn--sm" data-action="verify" data-id="${d._id}">${d.isVerified ? "Unverify" : "Verify"}</button>
+          <button class="btn btn--ghost btn--sm" data-action="verify" data-id="${d._id}">${d.isVerified ? 'Unverify' : 'Verify'}</button>
           ${d.isActive 
             ? `<button class="btn btn--ghost btn--sm text-danger" data-action="deactivate" data-id="${d._id}">Deactivate</button>`
             : `<button class="btn btn--secondary btn--sm" data-action="reactivate" data-id="${d._id}">Reactivate</button>`}
@@ -113,6 +113,15 @@ async function verifyDoc(id) {
   } catch (err) { toast.error('Failed to verify.'); }
 }
 
+async function deactivateDoc(id) {
+  if (!(await confirmDialog({ title: 'Deactivate Doctor?', body: 'This will hide them from the public directory.', danger: true, confirmLabel: 'Deactivate' }))) return;
+  try {
+    await api.del(`/api/admin/doctors/${id}`);
+    toast.success('Doctor deactivated.');
+    fetchDoctors();
+  } catch (err) { toast.error(err.message || 'Failed to deactivate.'); }
+}
+
 async function reactivateDoc(id) {
   try {
     await api.patch(`/api/admin/doctors/${id}/reactivate`);
@@ -121,20 +130,12 @@ async function reactivateDoc(id) {
   } catch (err) { toast.error('Failed to reactivate.'); }
 }
 
-async function deactivateDoc(id) {
-  if (!(await confirmDialog({ title: 'Deactivate Doctor?', body: 'This will hide them from the public directory. You cannot deactivate if they have upcoming appointments.', danger: true, confirmLabel: 'Deactivate' }))) return;
-  try {
-    await api.del(`/api/admin/doctors/${id}`);
-    toast.success('Doctor deactivated.');
-    fetchDoctors();
-  } catch (err) {
-    toast.error(err.message || 'Failed to deactivate.');
-  }
-}
-
 function openDoctorModal(doctor = null) {
   const isEdit = !!doctor;
   const title = isEdit ? 'Edit Doctor' : 'Add Doctor';
+  
+  // Find current clinic ID (handle populated object or string)
+  const currentClinicId = isEdit && doctor.clinic ? (doctor.clinic._id || doctor.clinic) : '';
 
   const backdrop = document.createElement('div');
   backdrop.className = 'modal-backdrop';
@@ -153,6 +154,12 @@ function openDoctorModal(doctor = null) {
           </select>
         </div>
         <div class="form-group">
+          <label class="form-label">Clinic</label>
+          <select name="clinic" class="form-control" required>
+            ${allClinics.map(c => `<option value="${c._id}" ${currentClinicId === c._id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
           <label class="form-label">Email (optional)</label>
           <input type="email" name="email" class="form-control" value="${isEdit ? escapeHtml(doctor.email || '') : ''}">
         </div>
@@ -162,7 +169,7 @@ function openDoctorModal(doctor = null) {
         </div>
         <div class="form-group">
           <label class="form-label">Biography (optional)</label>
-          <textarea name="bio" class="form-control" rows="3" maxlength="1000" placeholder="Short professional bio (max 1000 chars)">${isEdit ? escapeHtml(doctor.bio || '') : ''}</textarea>
+          <textarea name="bio" class="form-control" rows="3" maxlength="1000">${isEdit ? escapeHtml(doctor.bio || '') : ''}</textarea>
         </div>
         <div class="form-group">
           <label class="form-label">Consultation Duration (mins)</label>
@@ -190,26 +197,25 @@ function openDoctorModal(doctor = null) {
     const payload = Object.fromEntries(formData.entries());
     payload.consultationDurationMinutes = Number(payload.consultationDurationMinutes);
 
+    let success = false;
     try {
       if (isEdit) {
         await api.patch(`/api/admin/doctors/${doctor._id}`, payload);
-        toast.success('Doctor updated.');
       } else {
         await api.post('/api/admin/doctors', payload);
-        toast.success('Doctor added.');
       }
-      backdrop.remove();
-      fetchDoctors();
+      success = true;
     } catch (err) {
       btn.disabled = false; btn.classList.remove('is-loading');
-      toast.error(err.message || 'Failed to save.');
+      toast.error(err.message || 'Failed to save doctor.');
+    }
+
+    if (success) {
+      toast.success(isEdit ? 'Doctor updated.' : 'Doctor added.');
+      backdrop.remove();
+      fetchDoctors(); // Moved outside try/catch to prevent false failures
     }
   };
 }
 
 init();
-
-
-
-
-

@@ -13,6 +13,7 @@ const {
 
 async function assertDoctorInClinic(adminClinicId, doctorId) {
   if (!mongoose.isValidObjectId(doctorId)) throw new ApiError(404, 'Doctor not found.');
+  // Demo mode: allow managing schedules for any doctor
   const doctor = await Doctor.findById(doctorId).lean();
   if (!doctor) throw new ApiError(404, 'Doctor not found.');
   return doctor;
@@ -27,8 +28,7 @@ async function listSchedules(adminClinicId, doctorId) {
 
 async function createSchedule(adminClinicId, doctorId, { weekday, startTime, endTime }) {
   const doctor = await assertDoctorInClinic(adminClinicId, doctorId);
-  // Reuse Phase 5's createSchedule — it handles HH:MM validation and
-  // overlap prevention within the same doctor + weekday.
+  // Reuse Phase 5's createSchedule
   return scheduleService.createSchedule({
     doctor: doctor._id,
     clinic: doctor.clinic,
@@ -43,15 +43,10 @@ async function deactivateSchedule(adminClinicId, scheduleId) {
   const schedule = await Schedule.findById(scheduleId);
   if (!schedule || !schedule.isActive) throw new ApiError(404, 'Schedule not found.');
 
-  // Cross-clinic: return 404, not 403.
-  if (String(schedule.clinic) !== String(adminClinicId)) {
-    throw new ApiError(404, 'Schedule not found.');
-  }
+  // Demo mode: Removed the strict clinic check so any admin can delete any schedule.
 
   // BLOCK deletion if any upcoming confirmed appointment falls within this
-  // schedule block's weekday + time range. This is the brief's explicit
-  // requirement: "If an availability slot already has a booking, the
-  // system must block deletion or provide a clear warning."
+  // schedule block's weekday + time range.
   const now = new Date();
   const futureAppts = await Appointment.find({
     doctor: schedule.doctor,
@@ -85,4 +80,3 @@ module.exports = {
   createSchedule,
   deactivateSchedule,
 };
-

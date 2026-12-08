@@ -16,7 +16,7 @@ const { escapeRegex } = require('../utils/validators');
 // from the admin's own session and cannot be changed via the API.
 const UPDATABLE = [
   'fullName', 'specialty', 'bio', 'email', 'phone',
-  'consultationDurationMinutes', 'rating', 'ratingCount',
+  'consultationDurationMinutes', 'rating', 'ratingCount', 'clinic',
 ];
 
 function pickUpdatable(body) {
@@ -35,7 +35,7 @@ async function createDoctor(adminClinicId, data) {
     email: data.email || undefined,
     phone: data.phone || undefined,
     consultationDurationMinutes: data.consultationDurationMinutes || 30,
-    clinic: adminClinicId,
+    clinic: data.clinic || adminClinicId, // Use provided clinic or fallback
     rating: 0,
     ratingCount: 0,
   });
@@ -125,6 +125,7 @@ module.exports = {
   deactivateDoctor,
   reactivateDoctor,
 };
+
 
 
 
