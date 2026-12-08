@@ -161,6 +161,10 @@ function openDoctorModal(doctor = null) {
           <input type="tel" name="phone" class="form-control" value="${isEdit ? escapeHtml(doctor.phone || '') : ''}">
         </div>
         <div class="form-group">
+          <label class="form-label">Biography (optional)</label>
+          <textarea name="bio" class="form-control" rows="3" maxlength="1000" placeholder="Short professional bio (max 1000 chars)">${isEdit ? escapeHtml(doctor.bio || '') : ''}</textarea>
+        </div>
+        <div class="form-group">
           <label class="form-label">Consultation Duration (mins)</label>
           <input type="number" name="consultationDurationMinutes" class="form-control" min="10" max="120" required value="${isEdit ? doctor.consultationDurationMinutes : 30}">
         </div>
@@ -204,6 +208,7 @@ function openDoctorModal(doctor = null) {
 }
 
 init();
+
 
 
 
